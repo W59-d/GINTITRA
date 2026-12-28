@@ -1,819 +1,171 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GINITRA - جينيترا (Landscape)</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-touch-callout: none; }
-    html, body {
-      width: 100vw; height: 100vh; overflow: hidden;
-      background: #0b0d0c; font-family: Tahoma, Arial, sans-serif; color: #fff;
-    }
-    canvas { display: block; width: 100vw; height: 100vh; }
-
-    /* تنبيه تدوير الشاشة للعرض */
-    #rotate-msg {
-      display: none; position: fixed; inset: 0; z-index: 200;
-      background: #0b0d0c; color: #d4af37; flex-direction: column;
-      align-items: center; justify-content: center; text-align: center; padding: 20px;
-    }
-    @media (orientation: portrait) {
-      #rotate-msg { display: flex; }
-    }
-
-    /* شاشة البداية */
-    #start-screen {
-      position: fixed; inset: 0; z-index: 150;
-      background: linear-gradient(135deg, #0b1f15, #0f1110);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 16px;
-    }
-    #start-screen h1 {
-      font-size: 52px; color: #d4af37; letter-spacing: 6px;
-      text-shadow: 0 4px 18px rgba(212,175,55,0.45);
-    }
-    #start-screen p { color: #2ecc71; margin: 6px 0 18px; font-size: 15px; }
-    .start-row { display: flex; gap: 12px; align-items: center; }
-    #age-input {
-      width: 110px; padding: 10px; font-size: 16px; text-align: center;
-      border: 2px solid #d4af37; border-radius: 10px; background: #181a19; color: #fff;
-    }
-    #play-btn {
-      padding: 10px 38px; font-size: 18px; font-weight: bold; border: none;
-      border-radius: 10px; background: #2ecc71; color: #0b0d0c; cursor: pointer;
-      box-shadow: 0 4px 0 #1b7a43;
-    }
-
-    /* HUD */
-    #hud { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 10; }
-    .minimap {
-      position: absolute; top: 10px; left: 12px; width: 88px; height: 88px;
-      border-radius: 50%; border: 3px solid #d4af37; background: rgba(12,14,13,0.9);
-      overflow: hidden;
-    }
-    #minimap-canvas { width: 100%; height: 100%; }
-
-    .mission-banner {
-      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-      background: rgba(12,14,13,0.85); border: 1.5px solid #d4af37; color: #d4af37;
-      padding: 5px 14px; border-radius: 20px; font-size: 12px; white-space: nowrap;
-    }
-
-    .top-right {
-      position: absolute; top: 10px; right: 12px; text-align: right;
-      background: rgba(12,14,13,0.82); padding: 6px 10px; border-radius: 10px;
-      border: 1.5px solid #d4af37; min-width: 126px;
-    }
-    .time-badge { font-size: 11px; color: #e5e7eb; }
-    .money { color: #2ecc71; font-size: 16px; font-weight: bold; }
-    .stars { color: #d4af37; font-size: 13px; letter-spacing: 2px; }
-    .bike-badge { font-size: 10px; color: #d4af37; }
-    .bar { width: 108px; height: 6px; background: #262a28; border-radius: 3px; margin-top: 3px; overflow: hidden; }
-    .bar-fill { height: 100%; }
-    #hp-fill { background: #e74c3c; width: 100%; }
-    #food-fill { background: #2ecc71; width: 90%; }
-    #sleep-fill { background: #d4af37; width: 95%; }
-
-    /* الراديو */
-    #radio-bar {
-      display: none; position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
-      background: rgba(12,14,13,0.85); border: 1.5px solid #2ecc71; color: #2ecc71;
-      padding: 4px 12px; border-radius: 14px; font-size: 11px; pointer-events: auto;
-    }
-
-    /* Joystick يسار */
-    #joystick {
-      position: absolute; bottom: 18px; left: 22px; width: 100px; height: 100px;
-      border-radius: 50%; border: 2px solid rgba(255,255,255,0.7); background: rgba(12,14,13,0.45);
-      pointer-events: auto; touch-action: none;
-    }
-    #knob {
-      position: absolute; top: 50%; left: 50%; width: 38px; height: 38px;
-      background: #fff; border-radius: 50%; transform: translate(-50%, -50%);
-    }
-
-    /* أزرار التحكم يمين */
-    .controls-right {
-      position: absolute; bottom: 16px; right: 16px; display: grid;
-      grid-template-columns: repeat(3, 46px); gap: 8px; pointer-events: auto;
-    }
-    .ctrl-btn {
-      width: 46px; height: 46px; border-radius: 50%; border: 2px solid #d4af37;
-      background: rgba(12,14,13,0.78); color: #fff; font-size: 18px;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .ctrl-btn:active { background: #d4af37; color: #0b0d0c; }
-
-    /* زر التفاعل */
-    #action-btn {
-      display: none; position: absolute; bottom: 126px; right: 16px;
-      padding: 8px 14px; border-radius: 18px; background: #14532d; color: #fff;
-      font-weight: bold; border: 2px solid #d4af37; pointer-events: auto; font-size: 13px;
-    }
-
-    /* الحوار */
-    #dialog {
-      display: none; position: absolute; bottom: 48px; left: 50%; transform: translateX(-50%);
-      background: rgba(12,14,13,0.92); border: 2px solid #d4af37; padding: 8px 16px;
-      border-radius: 12px; font-size: 13px; max-width: 70%; text-align: center; z-index: 20;
-    }
-
-    /* النوافذ المنبثقة */
-    .modal {
-      display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      width: 300px; background: #111b21; border: 2.5px solid #d4af37; border-radius: 18px;
-      padding: 12px; z-index: 60; pointer-events: auto;
-    }
-    .modal-header {
-      display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid #2a3942; padding-bottom: 6px; margin-bottom: 8px;
-      color: #d4af37; font-size: 14px; font-weight: bold;
-    }
-    .chat-box { height: 110px; overflow-y: auto; font-size: 12px; display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
-    .msg { padding: 5px 9px; border-radius: 10px; max-width: 85%; }
-    .msg.hind { background: #202c33; align-self: flex-start; border-right: 3px solid #e84393; }
-    .msg.me { background: #005c4b; align-self: flex-end; }
-    .replies button, .outfit-option {
-      width: 100%; padding: 7px; margin-top: 4px; border: none; border-radius: 8px;
-      background: #2ecc71; color: #000; font-weight: bold; font-size: 12px;
-    }
-    .outfit-option { background: #19221d; color: #fff; border: 1px solid #2ecc71; }
-    .outfit-option.active { border-color: #d4af37; background: #262212; color: #d4af37; }
-
-    /* شاشة السبيطار / النوم */
-    #overlay-fade {
-      display: none; position: fixed; inset: 0; background: #000; color: #fff;
-      align-items: center; justify-content: center; font-size: 20px; z-index: 120; text-align: center; padding: 20px;
-    }
-  </style>
-</head>
-<body>
-
-  <div id="rotate-msg">
-    <h2>📱 دور التيليفون بالعرض</h2>
-    <p style="color:#fff;margin-top:8px;">لعبة GINITRA كتخدم أحسن في الوضع الأفقي (Landscape)</p>
-  </div>
-
-  <canvas id="game"></canvas>
-
-  <!-- شاشة البداية -->
-  <div id="start-screen">
-    <h1>GINITRA</h1>
-    <p>جينيترا - القنيطرة (عالم مفتوح • 50 مهمة)</p>
-    <div class="start-row">
-      <input type="number" id="age-input" placeholder="العمر" min="10" max="99" value="18" />
-      <button id="play-btn">العب</button>
-    </div>
-  </div>
-
-  <!-- HUD -->
-  <div id="hud">
-    <div class="minimap"><canvas id="minimap-canvas" width="88" height="88"></canvas></div>
-    <div class="mission-banner" id="mission-text">المهمة 1/50: سلم على هند فالدار</div>
-
-    <div class="top-right">
-      <div class="time-badge" id="clock">08:00 • نهار</div>
-      <div class="money" id="money">150 DH</div>
-      <div class="stars" id="stars">☆☆☆☆☆</div>
-      <div class="bike-badge" id="veh-status">C90: 100%</div>
-      <div class="bar"><div class="bar-fill" id="hp-fill"></div></div>
-      <div class="bar"><div class="bar-fill" id="food-fill"></div></div>
-      <div class="bar"><div class="bar-fill" id="sleep-fill"></div></div>
-    </div>
-
-    <div id="dialog"></div>
-    <div id="radio-bar" onclick="nextRadio()">📻 الراديو: راي مغربي ⏭️</div>
-    <button id="action-btn">تفاعل</button>
-
-    <div id="joystick"><div id="knob"></div></div>
-    <div class="controls-right">
-      <button class="ctrl-btn" id="btn-run" title="جري">🏃</button>
-      <button class="ctrl-btn" id="btn-jump" title="قفز">⬆️</button>
-      <button class="ctrl-btn" id="btn-hit" title="ضرب">👊</button>
-      <button class="ctrl-btn" id="btn-ride" title="ركوب/شفرة">🚗</button>
-      <button class="ctrl-btn" id="btn-wardrobe" title="حوايج">🧥</button>
-      <button class="ctrl-btn" id="btn-phone" title="تيليفون">📱</button>
-    </div>
-  </div>
-
-  <!-- متجر الحوايج -->
-  <div class="modal" id="wardrobe-modal">
-    <div class="modal-header">
-      <span>🧥 متجر الحوايج - لباس وهيب</span>
-      <button onclick="document.getElementById('wardrobe-modal').style.display='none'" style="background:none;border:none;color:#fff;font-size:16px;">✖</button>
-    </div>
-    <button class="outfit-option" data-outfit="classic" onclick="selectOutfit('classic', 0)">طقم القصبة الأسود (مجاني)</button>
-    <button class="outfit-option" data-outfit="kenitra" onclick="selectOutfit('kenitra', 25)">طقم أخضر وذهبي (25 DH)</button>
-    <button class="outfit-option" data-outfit="street" onclick="selectOutfit('street', 40)">ستريت وير أبيض (40 DH)</button>
-  </div>
-
-  <!-- التيليفون -->
-  <div class="modal" id="phone-modal">
-    <div class="modal-header">
-      <span>💬 واتساب - هند 💗</span>
-      <button onclick="document.getElementById('phone-modal').style.display='none'" style="background:none;border:none;color:#fff;font-size:16px;">✖</button>
-    </div>
-    <div class="chat-box" id="chat-box">
-      <div class="msg hind">فينك أ وهيب؟ وجدت ليك الماكلة فالدار.</div>
-    </div>
-    <div class="replies">
-      <button onclick="sendReply('أنا جاي للدار')">أنا جاي للدار</button>
-      <button onclick="sendReply('أنا خارج نخدم')">أنا خارج نخدم</button>
-      <button onclick="sendReply('وجدي ليا الماكلة')">وجدي ليا الماكلة</button>
-    </div>
-  </div>
-
-  <div id="overlay-fade"></div>
-
-  <script>
-    const canvas = document.getElementById('game');
-    const ctx = canvas.getContext('2d');
-    const mini = document.getElementById('minimap-canvas');
-    const mctx = mini.getContext('2d');
-
-    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-    resize(); window.addEventListener('resize', resize);
-
-    const outfits = {
-      classic: { name: 'طقم القصبة الأسود', color: '#111111', ring: '#d4af37' },
-      kenitra: { name: 'طقم أخضر وذهبي', color: '#166534', ring: '#d4af37' },
-      street:  { name: 'ستريت وير أبيض', color: '#f8fafc', ring: '#2ecc71' }
-    };
-
-    const radios = ['راي مغربي 🎶', 'أغاني شعبية ومغربية 🎵', 'أخبار القنيطرة 🎙️'];
-    let radioIdx = 0;
-    window.nextRadio = () => {
-      radioIdx = (radioIdx + 1) % radios.length;
-      document.getElementById('radio-bar').textContent = '📻 الراديو: ' + radios[radioIdx] + ' ⏭️';
-    };
-
-    const defaultState = {
-      money: 150, hp: 100, food: 90, sleep: 95, stars: 0,
-      bikeHealth: 100, outfit: 'classic', ownedOutfits: ['classic'],
-      contacts: ['هند', 'مول الحانوت'], mission: 1, hour: 8, minute: 0,
-      player: { x: 380, y: 400, jumping: false, vehicleId: null }
-    };
-    let state = Object.assign({}, defaultState, JSON.parse(localStorage.getItem('ginitra_v2') || '{}'));
-    state.player = Object.assign({}, defaultState.player, state.player || {});
-    function saveGame() { localStorage.setItem('ginitra_v2', JSON.stringify(state)); }
-
-    const world = { w: 2200, h: 1400 };
-    const places = [
-      { id: 'home',     name: 'الدار (القصبة)', x: 240, y: 240, w: 170, h: 120, color: '#8d6e63' },
-      { id: 'shop',     name: 'الحانوت',        x: 640, y: 250, w: 140, h: 110, color: '#2e7d32' },
-      { id: 'clothes',  name: 'متجر الحوايج',   x: 940, y: 240, w: 170, h: 110, color: '#1b4332' },
-      { id: 'garage',   name: 'الكراج',         x: 640, y: 650, w: 180, h: 120, color: '#374151' },
-      { id: 'souk',     name: 'السوق',          x: 960, y: 560, w: 220, h: 150, color: '#b45309' },
-      { id: 'hospital', name: 'السبيطار',       x: 1420, y: 240, w: 190, h: 120, color: '#475569' },
-      { id: 'port',     name: 'الميناء',        x: 1450, y: 880, w: 320, h: 200, color: '#1d4ed8' },
-      { id: 'warehouse',name: 'المستودعات',     x: 1050, y: 920, w: 240, h: 150, color: '#52525b' },
-      { id: 'casa',     name: 'طريق كازا',      x: 1920, y: 500, w: 220, h: 140, color: '#0f766e' }
-    ];
-
-    // توليد 50 مهمة
-    const missionTemplates = [
-      { txt: 'سلم على هند فالدار', target: 'home', reward: 20 },
-      { txt: 'جيب الخبز والحليب من الحانوت', target: 'shop', reward: 30 },
-      { txt: 'تعرف على مول الحانوت', target: 'shop', reward: 40 },
-      { txt: 'توصيل طلبية للميناء بـ C90', target: 'port', reward: 60 },
-      { txt: 'جمع فلوس الكرا من السوق', target: 'souk', reward: 50 },
-      { txt: 'بدل اللباس فمتجر الحوايج', target: 'clothes', reward: 45 },
-      { txt: 'صلح الموطور فالكراج', target: 'garage', reward: 40 },
-      { txt: 'جيب منصور من طريق كازا', target: 'casa', reward: 80 },
-      { txt: 'تفقد المستودعات فالميناء', target: 'warehouse', reward: 90 },
-      { txt: 'واجهة عصابة الميناء', target: 'port', reward: 120 }
-    ];
-    function getCurrentMission() {
-      const m = Math.min(50, state.mission);
-      if (m === 10) return { num: 10, txt: 'جيب منصور خو وهيب من كازا', target: 'casa', reward: 100 };
-      if (m === 50) return { num: 50, txt: 'المواجهة الأخيرة مع رئيس العصابة فالميناء', target: 'port', reward: 500 };
-      const t = missionTemplates[(m - 1) % missionTemplates.length];
-      return { num: m, txt: t.txt, target: t.target, reward: t.reward };
-    }
-
-    // الشخصيات
-    const hind = { x: 325, y: 390, name: 'هند', color: '#e84393' };
-    const mansour = { x: 365, y: 390, name: 'منصور', color: '#38bdf8' };
-    const shopOwner = { x: 710, y: 390, name: 'مول الحانوت', color: '#2ecc71' };
-    const portWorker = { x: 1580, y: 850, name: 'خدام الميناء', color: '#f59e0b' };
-    const boss = { x: 1650, y: 960, name: 'رئيس العصابة', color: '#ef4444' };
-
-    // المركبات
-    const vehicles = [
-      { id: 'c90',     name: 'C90',         x: 430, y: 400, w: 34, h: 18, color: '#e74c3c', speed: 6.4, vx: 0, stolen: false },
-      { id: 'logan',   name: 'داسيا لوغان', x: 700, y: 470, w: 58, h: 28, color: '#e5e7eb', speed: 7.2, vx: 1.6, stolen: false },
-      { id: 'sandero', name: 'سانديرو',     x: 1100, y: 500, w: 56, h: 28, color: '#2563eb', speed: 7.4, vx: -1.8, stolen: false },
-      { id: 'dokker',  name: 'دوكير',       x: 1400, y: 465, w: 62, h: 30, color: '#10b981', speed: 6.8, vx: 1.4, stolen: false },
-      { id: 'truck',   name: 'كاميو',       x: 1420, y: 980, w: 86, h: 36, color: '#f59e0b', speed: 5.2, vx: 0, stolen: false }
-    ];
-
-    // طوموبيل البوليس
-    const police = { x: 1200, y: 480, w: 58, h: 28, active: false };
-
-    document.getElementById('play-btn').onclick = () => {
-      document.getElementById('start-screen').style.display = 'none';
-      document.getElementById('hud').style.display = 'block';
-      refreshWardrobeUI();
-      loop();
-    };
-
-    // Joystick
-    const joy = document.getElementById('joystick');
-    const knob = document.getElementById('knob');
-    let jx = 0, jy = 0, dragging = false;
-    function updateJoy(cx, cy) {
-      const r = joy.getBoundingClientRect();
-      let dx = cx - (r.left + r.width/2);
-      let dy = cy - (r.top + r.height/2);
-      const d = Math.hypot(dx, dy);
-      if (d > 34) { dx = dx/d*34; dy = dy/d*34; }
-      knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-      jx = dx / 34; jy = dy / 34;
-    }
-    joy.addEventListener('touchstart', e => { dragging = true; updateJoy(e.touches[0].clientX, e.touches[0].clientY); });
-    window.addEventListener('touchmove', e => { if(dragging) updateJoy(e.touches[0].clientX, e.touches[0].clientY); });
-    window.addEventListener('touchend', () => { dragging = false; jx = 0; jy = 0; knob.style.transform = 'translate(-50%,-50%)'; });
-
-    let running = false;
-    document.getElementById('btn-run').ontouchstart = () => running = true;
-    document.getElementById('btn-run').ontouchend = () => running = false;
-
-    document.getElementById('btn-jump').onclick = () => {
-      if (state.player.vehicleId) return;
-      state.player.jumping = true;
-      setTimeout(() => state.player.jumping = false, 260);
-    };
-
-    document.getElementById('btn-hit').onclick = () => {
-      showDialog('ضربتي بيديك! رد البال من البوليس');
-      if (Math.hypot(state.player.x - shopOwner.x, state.player.y - shopOwner.y) < 70 ||
-          Math.hypot(state.player.x - boss.x, state.player.y - boss.y) < 80) {
-        state.stars = Math.min(5, state.stars + 1);
-      }
-    };
-
-    // ركوب أو شفرة مركبة
-    document.getElementById('btn-ride').onclick = () => {
-      if (state.player.vehicleId) {
-        const v = vehicles.find(c => c.id === state.player.vehicleId);
-        if (v) { v.x = state.player.x + 42; v.y = state.player.y; }
-        state.player.vehicleId = null;
-        document.getElementById('radio-bar').style.display = 'none';
-        return;
-      }
-      const near = vehicles.find(v => Math.hypot(state.player.x - v.x, state.player.y - v.y) < 70);
-      if (!near) { showDialog('قرب من موطور أو طوموبيل باش تركب!'); return; }
-      if (near.id === 'c90' && state.bikeHealth <= 10) {
-        showDialog('الموطور C90 خاصو يتصلح فالكراج! 🔧'); return;
-      }
-      state.player.vehicleId = near.id;
-      document.getElementById('radio-bar').style.display = 'block';
-      if (near.id !== 'c90' && !near.stolen) {
-        near.stolen = true;
-        state.stars = Math.min(5, state.stars + 1);
-        showDialog('شفرتي ' + near.name + '! +1 نجمة بوليس 🚨');
-      } else {
-        showDialog('ركبتي فـ ' + near.name + '!');
-      }
-    };
-
-    // متجر الحوايج والتيليفون
-    const wardrobeModal = document.getElementById('wardrobe-modal');
-    document.getElementById('btn-wardrobe').onclick = () => { refreshWardrobeUI(); wardrobeModal.style.display = 'block'; };
-    document.getElementById('btn-phone').onclick = () => { document.getElementById('phone-modal').style.display = 'block'; };
-
-    function refreshWardrobeUI() {
-      document.querySelectorAll('.outfit-option').forEach(btn => {
-        btn.classList.toggle('active', state.outfit === btn.dataset.outfit);
-      });
-    }
-    window.selectOutfit = (key, price) => {
-      if (!state.ownedOutfits.includes(key)) {
-        if (state.money < price) { showDialog('ما كافياش الفلوس!'); return; }
-        state.money -= price; state.ownedOutfits.push(key);
-      }
-      state.outfit = key; saveGame(); refreshWardrobeUI();
-      showDialog('لبستي: ' + outfits[key].name);
-    };
-    window.sendReply = (text) => {
-      const box = document.getElementById('chat-box');
-      box.innerHTML += `<div class="msg me">${text}</div>`;
-      setTimeout(() => {
-        let rep = text.includes('جاي') ? 'على سلامتك أ عمري، كنتسناك!' :
-                  text.includes('نخدم') ? 'الله يعاونك أ رجلي العزيز ❤️' :
-                  'واخا أحبيبي، ها هي الماكلة كتسخن.';
-        box.innerHTML += `<div class="msg hind">${rep}</div>`;
-        box.scrollTop = box.scrollHeight;
-      }, 500);
-    };
-
-    function showDialog(txt) {
-      const d = document.getElementById('dialog');
-      d.textContent = txt; d.style.display = 'block';
-      clearTimeout(d.t); d.t = setTimeout(() => d.style.display = 'none', 2800);
-    }
-
-    const actionBtn = document.getElementById('action-btn');
-    let currentAction = null;
-    actionBtn.onclick = () => { if (currentAction) currentAction(); };
-
-    // السبيطار
-    function sendToHospital() {
-      const ov = document.getElementById('overlay-fade');
-      ov.style.display = 'flex';
-      ov.textContent = state.money >= 5
-        ? '🏥 فقتي فالسبيطار وهند حداك (-5 DH)'
-        : '🏥 ما عندكش 5 DH، هند مشات تجيب الفلوس ورجعات حداك';
-      if (state.money >= 5) state.money -= 5;
-      state.hp = 100; state.stars = 0;
-      state.player.vehicleId = null;
-      state.player.x = 1515; state.player.y = 390;
-      saveGame();
-      setTimeout(() => ov.style.display = 'none', 2400);
-    }
-
-    // الوقت والعدادات ونقصان النجوم
-    setInterval(() => {
-      state.minute += 10;
-      if (state.minute >= 60) { state.minute = 0; state.hour = (state.hour + 1) % 24; }
-      state.food = Math.max(0, state.food - 0.5);
-      state.sleep = Math.max(0, state.sleep - 0.35);
-      if (state.food === 0 || state.sleep === 0) state.hp = Math.max(0, state.hp - 1);
-      if (state.hp <= 0) sendToHospital();
-      if (state.stars > 0 && Math.hypot(state.player.x - police.x, state.player.y - police.y) > 420) {
-        state.stars = Math.max(0, state.stars - 1);
-      }
-    }, 2200);
-
-    function draw() {
-      const curVeh = state.player.vehicleId ? vehicles.find(v => v.id === state.player.vehicleId) : null;
-      const spd = curVeh ? curVeh.speed : (running ? 4.8 : 3.2);
-      const prevX = state.player.x, prevY = state.player.y;
-
-      state.player.x = Math.max(30, Math.min(world.w - 30, state.player.x + jx * spd));
-      state.player.y = Math.max(30, Math.min(world.h - 30, state.player.y + jy * spd));
-      const moved = Math.hypot(state.player.x - prevX, state.player.y - prevY);
-
-      if (curVeh) {
-        curVeh.x = state.player.x; curVeh.y = state.player.y;
-        if (curVeh.id === 'c90' && moved > 0.2) state.bikeHealth = Math.max(10, state.bikeHealth - moved * 0.012);
-      }
-
-      // حركة الطوموبيلات
-      vehicles.forEach(v => {
-        if (v.id === state.player.vehicleId || v.vx === 0) return;
-        v.x += v.vx;
-        if (v.x > world.w - 80) v.x = 80;
-        if (v.x < 80) v.x = world.w - 80;
-      });
-
-      // مطاردة البوليس
-      police.active = state.stars > 0;
-      if (police.active) {
-        const dx = state.player.x - police.x, dy = state.player.y - police.y;
-        const d = Math.hypot(dx, dy) || 1;
-        const pSpd = 2.6 + state.stars * 0.35;
-        police.x += (dx / d) * pSpd;
-        police.y += (dy / d) * pSpd;
-        if (d < 36) { state.hp = Math.max(0, state.hp - 0.35); }
-      }
-
-      const camX = state.player.x - canvas.width / 2;
-      const camY = state.player.y - canvas.height / 2;
-      const isNight = state.hour >= 20 || state.hour < 6;
-
-      ctx.fillStyle = isNight ? '#141a21' : '#c2b280';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.save();
-      ctx.translate(-camX, -camY);
-
-      // الطرقان
-      ctx.fillStyle = '#3f4442';
-      ctx.fillRect(0, 440, world.w, 84);
-      ctx.fillRect(540, 0, 84, world.h);
-
-      // البنايات
-      const curM = getCurrentMission();
-      places.forEach(p => {
-        ctx.fillStyle = p.color;
-        ctx.fillRect(p.x, p.y, p.w, p.h);
-        ctx.strokeStyle = isNight ? '#facc15' : '#d4af37';
-        ctx.lineWidth = p.id === curM.target ? 4 : 2;
-        ctx.strokeRect(p.x, p.y, p.w, p.h);
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 13px Tahoma';
-        ctx.fillText(p.name, p.x + 10, p.y + 24);
-        if (p.id === curM.target) {
-          ctx.fillStyle = '#facc15'; ctx.font = '20px Arial';
-          ctx.fillText('★', p.x + p.w - 28, p.y + 28);
-        }
-      });
-
-      // المركبات
-      vehicles.forEach(v => {
-        if (v.id === state.player.vehicleId) return;
-        ctx.fillStyle = v.color;
-        ctx.fillRect(v.x - v.w/2, v.y - v.h/2, v.w, v.h);
-        ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
-        ctx.strokeRect(v.x - v.w/2, v.y - v.h/2, v.w, v.h);
-        ctx.fillStyle = '#fff'; ctx.font = '10px Tahoma';
-        ctx.fillText(v.name, v.x - v.w/2, v.y - v.h/2 - 5);
-      });
-
-      // البوليس
-      if (police.active) {
-        ctx.fillStyle = '#1e3a8a';
-        ctx.fillRect(police.x - 28, police.y - 14, 56, 28);
-        ctx.fillStyle = (Math.floor(Date.now()/150)%2===0) ? '#ef4444' : '#3b82f6';
-        ctx.fillRect(police.x - 8, police.y - 16, 16, 6);
-        ctx.fillStyle = '#fff'; ctx.font = '10px Tahoma';
-        ctx.fillText('بوليس', police.x - 14, police.y - 20);
-      }
-
-      // الشخصيات
-      const npcs = [hind, shopOwner, portWorker, boss];
-      if (state.mission >= 10) npcs.push(mansour);
-      npcs.forEach(n => {
-        ctx.fillStyle = n.color;
-        ctx.beginPath(); ctx.arc(n.x, n.y, 13, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.font = '11px Tahoma';
-        ctx.fillText(n.name, n.x - 18, n.y - 17);
-      });
-
-      // وهيب
-      const curOutfit = outfits[state.outfit] || outfits.classic;
-      ctx.fillStyle = curVeh ? curVeh.color : curOutfit.color;
-      const rSize = state.player.jumping ? 19 : 14;
-      ctx.beginPath(); ctx.arc(state.player.x, state.player.y, rSize, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = curOutfit.ring; ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.fillStyle = '#d4af37'; ctx.font = 'bold 12px Tahoma';
-      ctx.fillText('وهيب', state.player.x - 14, state.player.y - 20);
-
-      ctx.restore();
-
-      // التفاعلات
-      const targetPlace = places.find(p => p.id === curM.target);
-      const dTarget = targetPlace ? Math.hypot(state.player.x - (targetPlace.x + targetPlace.w/2), state.player.y - (targetPlace.y + targetPlace.h/2)) : 999;
-      const dHind = Math.hypot(state.player.x - hind.x, state.player.y - hind.y);
-      const dGarage = Math.hypot(state.player.x - 730, state.player.y - 710);
-      const dHome = Math.hypot(state.player.x - 325, state.player.y - 300);
-
-      if (dHind < 55) {
-        actionBtn.style.display = 'block'; actionBtn.textContent = '💋 قبلة لهند';
-        currentAction = () => showDialog('هند: الله يعاونك أ رجلي العزيز ❤️');
-      } else if (dGarage < 85 && state.bikeHealth < 99) {
-        actionBtn.style.display = 'block'; actionBtn.textContent = '🔧 صلح C90 (20 DH)';
-        currentAction = () => {
-          if (state.money < 20) { showDialog('ما كافياش 20 DH!'); return; }
-          state.money -= 20; state.bikeHealth = 100; saveGame();
-          showDialog('الميكانيكي: صلحنا ليك C90! 🔧');
-        };
-      } else if (dTarget < 110 && state.mission <= 50) {
-        actionBtn.style.display = 'block'; actionBtn.textContent = '✅ كمل المهمة ' + curM.num;
-        currentAction = () => {
-          state.money += curM.reward;
-          if (state.mission === 50) {
-            showDialog('مبروك! هزمتي رئيس العصابة ورجعتي عند هند ومنصور 🎉');
-          } else {
-            showDialog(`كملتي المهمة ${curM.num}! ربحتي ${curM.reward} DH`);
-            state.mission++;
-          }
-          saveGame();
-        };
-      } else if (dHome < 65) {
-        actionBtn.style.display = 'block'; actionBtn.textContent = '🛌 نعس ورتاح';
-        currentAction = () => {
-          const ov = document.getElementById('overlay-fade');
-          ov.style.display = 'flex'; ov.textContent = 'تصبح على خير... كيدوز الليل 🌙';
-          setTimeout(() => {
-            state.sleep = 100; state.hp = 100; state.hour = 8;
-            ov.style.display = 'none';
-            showDialog('صباح الخير! هند وجدات ليك الفطور.');
-            saveGame();
-          }, 1500);
-        };
-      } else {
-        actionBtn.style.display = 'none'; currentAction = null;
-      }
-
-      // تحديث HUD
-      document.getElementById('money').textContent = state.money + ' DH';
-      document.getElementById('stars').textContent = '★'.repeat(state.stars) + '☆'.repeat(5 - state.stars);
-      document.getElementById('veh-status').textContent = curVeh ? `${curVeh.name}` : `C90: ${Math.round(state.bikeHealth)}%`;
-      document.getElementById('clock').textContent =
-        `${String(state.hour).padStart(2,'0')}:${String(state.minute).padStart(2,'0')} • ${isNight ? 'ليل' : 'نهار'}`;
-      document.getElementById('hp-fill').style.width = state.hp + '%';
-      document.getElementById('food-fill').style.width = state.food + '%';
-      document.getElementById('sleep-fill').style.width = state.sleep + '%';
-      document.getElementById('mission-text').textContent =
-        state.mission <= 50 ? `المهمة ${curM.num}/50: ${curM.txt}` : 'حر في القنيطرة (النهاية مفتوحة)';
-
-      // الخريطة الدائرية
-      mctx.clearRect(0, 0, 88, 88);
-      const sx = 88 / world.w, sy = 88 / world.h;
-      places.forEach(p => {
-        mctx.fillStyle = p.id === curM.target ? '#facc15' : p.color;
-        mctx.fillRect(p.x * sx, p.y * sy, Math.max(4, p.w * sx), Math.max(4, p.h * sy));
-      });
-      if (police.active) { mctx.fillStyle = '#3b82f6'; mctx.fillRect(police.x * sx - 2, police.y * sy - 2, 4, 4); }
-      mctx.fillStyle = '#fff'; mctx.fillRect(state.player.x * sx - 2.5, state.player.y * sy - 2.5, 5, 5);
-    }
-
-    function loop() { draw(); requestAnimationFrame(loop); }
-  </script>
-</body>
-</html>
-
-
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GINITRA 3D - جينيترا</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-    html, body { width: 100vw; height: 100vh; overflow: hidden; background: #0b0d0c; font-family: Tahoma, Arial, sans-serif; color: #fff; }
-    #rotate-msg { display: none; position: fixed; inset: 0; z-index: 200; background: #0b0d0c; color: #d4af37; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
-    @media (orientation: portrait) { #rotate-msg { display: flex; } }
-    #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
-    .top-left { position: absolute; top: 10px; left: 12px; background: rgba(12,14,13,0.82); border: 2px solid #d4af37; border-radius: 10px; padding: 8px 12px; font-size: 12px; }
-    .top-right { position: absolute; top: 10px; right: 12px; background: rgba(12,14,13,0.82); border: 2px solid #d4af37; border-radius: 10px; padding: 8px 12px; text-align: right; }
-    .money { color: #2ecc71; font-weight: bold; font-size: 16px; }
-    #joystick { position: absolute; bottom: 18px; left: 22px; width: 100px; height: 100px; border-radius: 50%; border: 2px solid #fff; background: rgba(0,0,0,0.35); pointer-events: auto; touch-action: none; }
-    #knob { position: absolute; top: 50%; left: 50%; width: 38px; height: 38px; border-radius: 50%; background: #fff; transform: translate(-50%,-50%); }
-    .btns { position: absolute; bottom: 18px; right: 18px; display: flex; gap: 10px; pointer-events: auto; }
-    .btn { width: 52px; height: 52px; border-radius: 50%; border: 2px solid #d4af37; background: rgba(12,14,13,0.85); color: #fff; font-size: 20px; }
-    #dialog { display: none; position: absolute; bottom: 84px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.88); border: 2px solid #d4af37; padding: 8px 16px; border-radius: 12px; font-size: 13px; }
-  </style>
-</head>
-<body>
-  <div id="rotate-msg"><h2>📱 دور التيليفون بالعرض</h2><p style="color:#fff;margin-top:8px;">GINITRA 3D كتخدم في الوضع الأفقي</p></div>
-
-  <div id="hud">
-    <div class="top-left">
-      <div style="color:#d4af37;font-weight:bold;">GINITRA 3D</div>
-      <div>المهمة 1/50: سلم على هند فالقصبة</div>
-    </div>
-    <div class="top-right">
-      <div class="money">150 DH</div>
-      <div style="color:#d4af37;">☆☆☆☆☆</div>
-    </div>
-    <div id="dialog"></div>
-    <div id="joystick"><div id="knob"></div></div>
-    <div class="btns">
-      <button class="btn" id="btn-outfit">🧥</button>
-      <button class="btn" id="btn-kiss">💋</button>
-      <button class="btn" id="btn-cam">🎥</button>
-    </div>
-  </div>
-
-  <script type="module">
-    import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xc9966b);
-    scene.fog = new THREE.FogExp2(0xc9966b, 0.012);
-
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 300);
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = true;
-    document.body.appendChild(renderer.domElement);
-
-    // إضاءة
-    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-    const sun = new THREE.DirectionalLight(0xfff1d0, 1.4);
-    sun.position.set(25, 40, 20);
-    sun.castShadow = true;
-    scene.add(sun);
-
-    // أرضية القنيطرة والشارع
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ color: 0x8d765a }));
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    scene.add(ground);
-
-    const road = new THREE.Mesh(new THREE.PlaneGeometry(240, 14), new THREE.MeshStandardMaterial({ color: 0x3b3d3c }));
-    road.rotation.x = -Math.PI / 2;
-    road.position.set(0, 0.05, -18);
-    scene.add(road);
-
-    // حيط القصبة على اليسار
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(40, 7, 2), new THREE.MeshStandardMaterial({ color: 0x9b6b43 }));
-    wall.position.set(-18, 3.5, -8);
-    scene.add(wall);
-
-    // بناء شخصية وهيب 3D + موطور C90
-    const player = new THREE.Group();
-    const shirtMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0x5c3721 });
-    const jeansMat = new THREE.MeshStandardMaterial({ color: 0x274c77 });
-
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.3, 0.6), shirtMat);
-    torso.position.y = 2.1; torso.castShadow = true; player.add(torso);
-
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 16), skinMat);
-    head.position.y = 3.2; head.castShadow = true; player.add(head);
-
-    [-0.72, 0.72].forEach(x => {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.15, 0.32), skinMat);
-      arm.position.set(x, 2.05, 0.25); arm.rotation.x = -0.5; player.add(arm);
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.1, 0.45), jeansMat);
-      leg.position.set(x * 0.55, 1.0, 0); player.add(leg);
-    });
-
-    // الموطور C90
-    const bikeBody = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.5, 2.1), new THREE.MeshStandardMaterial({ color: 0xd93829 }));
-    bikeBody.position.set(0, 0.9, 0); player.add(bikeBody);
-
-    const wheelGeo = new THREE.TorusGeometry(0.55, 0.16, 10, 20);
-    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x181818 });
-    const w1 = new THREE.Mesh(wheelGeo, wheelMat); w1.rotation.y = Math.PI / 2; w1.position.set(0, 0.55, 0.9); player.add(w1);
-    const w2 = new THREE.Mesh(wheelGeo, wheelMat); w2.rotation.y = Math.PI / 2; w2.position.set(0, 0.55, -0.9); player.add(w2);
-
-    scene.add(player);
-
-    // هند (حجاب وردي) واقفة حدا الدار
-    const hind = new THREE.Group();
-    const hBody = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.75, 1.8, 14), new THREE.MeshStandardMaterial({ color: 0xe84393 }));
-    hBody.position.y = 0.9; hind.add(hBody);
-    const hHead = new THREE.Mesh(new THREE.SphereGeometry(0.38, 14, 14), new THREE.MeshStandardMaterial({ color: 0xf472b6 }));
-    hHead.position.y = 2.05; hind.add(hHead);
-    hind.position.set(6, 0, -4);
-    scene.add(hind);
-
-    // طوموبيل زرقاء كدوز فالشانتي
-    const truck = new THREE.Mesh(new THREE.BoxGeometry(6.5, 2.2, 2.8), new THREE.MeshStandardMaterial({ color: 0x3b6ea5 }));
-    truck.position.set(20, 1.2, -18);
-    scene.add(truck);
-
-    // تبديل اللباس
-    const colors = [0xffffff, 0x166534, 0x111111];
-    let cIdx = 0;
-    document.getElementById('btn-outfit').onclick = () => {
-      cIdx = (cIdx + 1) % colors.length;
-      shirtMat.color.setHex(colors[cIdx]);
-      showDialog('تبدل لباس وهيب 3D!');
-    };
-
-    function showDialog(t) {
-      const d = document.getElementById('dialog');
-      d.textContent = t; d.style.display = 'block';
-      clearTimeout(d.t); d.t = setTimeout(() => d.style.display = 'none', 2500);
-    }
-
-    document.getElementById('btn-kiss').onclick = () => showDialog('هند: الله يعاونك أ رجلي العزيز ❤️');
-
-    let camDist = 7.5;
-    document.getElementById('btn-cam').onclick = () => camDist = camDist === 7.5 ? 11.5 : 7.5;
-
-    // Joystick
-    const joy = document.getElementById('joystick'), knob = document.getElementById('knob');
-    let jx = 0, jy = 0, drag = false;
-    function setJoy(cx, cy) {
-      const r = joy.getBoundingClientRect();
-      let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
-      const d = Math.hypot(dx, dy);
-      if (d > 34) { dx = dx / d * 34; dy = dy / d * 34; }
-      knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-      jx = dx / 34; jy = dy / 34;
-    }
-    joy.addEventListener('touchstart', e => { drag = true; setJoy(e.touches[0].clientX, e.touches[0].clientY); });
-    window.addEventListener('touchmove', e => { if (drag) setJoy(e.touches[0].clientX, e.touches[0].clientY); });
-    window.addEventListener('touchend', () => { drag = false; jx = 0; jy = 0; knob.style.transform = 'translate(-50%,-50%)'; });
-
-    let yaw = 0;
-    function animate() {
-      requestAnimationFrame(animate);
-      yaw -= jx * 0.04;
-      const speed = -jy * 0.28;
-      player.rotation.y = yaw;
-      player.position.x += Math.sin(yaw) * speed;
-      player.position.z += Math.cos(yaw) * speed;
-
-      w1.rotation.x += speed * 1.4;
-      w2.rotation.x += speed * 1.4;
-
-      truck.position.x -= 0.22;
-      if (truck.position.x < -70) truck.position.x = 70;
-
-      // كاميرا من ورا الشخصية بحال GTA
-      const camX = player.position.x - Math.sin(yaw) * camDist;
-      const camZ = player.position.z - Math.cos(yaw) * camDist;
-      camera.position.lerp(new THREE.Vector3(camX, player.position.y + 4.2, camZ), 0.12);
-      camera.lookAt(player.position.x, player.position.y + 2.2, player.position.z);
-
-      renderer.render(scene, camera);
-    }
-    animate();
-
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-  </script>
-</body>
-</html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مكتبة القصص</title>
+<style>
+:root{--bg:#0a0a0a;--card:#161616;--text:#fff;--green:#00c853;--gold:#d4af37}
+body.light{--bg:#fff;--card:#f2f2f2;--text:#111}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial}
+header{position:sticky;top:0;background:var(--bg);padding:14px;border-bottom:2px solid var(--gold);z-index:5}
+h1{margin:0;color:var(--green)}.sub{color:var(--gold);font-size:14px}
+.tools button,.nav button{background:var(--card);color:var(--text);border:1px solid var(--gold);padding:9px 13px;border-radius:12px;margin:3px;font-size:16px}
+#list{padding:14px;display:grid;gap:12px}
+.card{background:var(--card);border:1px solid #333;border-radius:18px;padding:16px}
+.card h2{margin:0 0 6px;color:var(--gold)}
+.card button{background:var(--green);color:#fff;border:0;padding:10px 16px;border-radius:12px;font-size:16px}
+.fav{background:none!important;border:0!important;font-size:24px!important;float:left}
+#reader{display:none;padding:18px;max-width:800px;margin:auto}
+#chapters{display:flex;gap:7px;overflow-x:auto;padding:10px 0}
+#chapters button{white-space:nowrap;background:var(--card);color:var(--text);border:1px solid var(--green);padding:8px 13px;border-radius:20px}
+#chapters button.on{background:var(--green);color:#fff}
+#text{line-height:2;white-space:pre-line}
+.nav{display:flex;justify-content:space-between;margin:25px 0}
+</style></head><body>
+<header><h1>📚 مكتبة القصص</h1>
+<div class="sub">قصص بالعربية والدارجة، خفيفة وبلا تسجيل دخول</div>
+<div class="tools">
+<button onclick="toggleTheme()">🌙 / ☀️</button>
+<button onclick="font(1)">A+</button><button onclick="font(-1)">A-</button>
+<button onclick="showFavs()">❤️ المفضلة</button>
+<button onclick="home()">🏠 الرئيسية</button>
+</div></header>
+<div id="list"></div>
+<div id="reader">
+<button class="fav" id="favBtn" onclick="toggleFav()">🤍</button>
+<h2 id="storyTitle"></h2><div id="chapters"></div>
+<h3 id="chapterTitle"></h3><div id="text"></div>
+<div class="nav"><button onclick="move(-1)">⬅️ السابق</button>
+<button onclick="move(1)">التالي ➡️</button></div></div>
+<script>
+const stories=[
+{title:"قصة وهيب وهند",desc:"قصة حقيقية بدات في مدرسة بن زكري، الفراق ما كانش النهاية.",
+chapters:[
+{label:"الفصل الأول",t:"الفصل الأول: بنت سميتها هند",x:`القصة ديالنا ما بداتش في شي بلاصة كبيرة، بدات في مدرسة بن زكري.
+
+أنا قريت فيها السابعة، وعاودتها، ومن بعد طلعت للثامنة. كنت كنظن داك العام غادي يكون عادي بحال الأعوام اللي فاتو، حتى جات هي.
+
+هند.
+
+في داك الوقت كانت عندي صديقة سميتها نجلاء. هي اللي تعرفات على هند، وهي اللي ولات الرابط بيناتنا بلا ما نحس.
+
+واحد النهار قالت ليا نجلاء: نقدر ندير ليك علاقة مع واحد البنت.
+قلت ليها: شكون هاد البنت؟
+جاوباتني بكلمة وحدة بقات في بالي: سميتها هند.
+
+من تم بدا كلشي. تعرفت عليها، تلاقينا، دوينا، ودرنا علاقة. في الأول كان كلشي زوين، ولكن مع الوقت ما بقيناش مفاهمين، وكل واحد مشى في طريقو.
+
+كنت كنظن القصة سالات تم.
+ولكن ما كنتش عارف بلي الفراق ما كانش هو النهاية، كان غير البداية الحقيقية.`},
+{label:"الفصل الثاني",t:"الفصل الثاني: ما نساتنيش",x:`كنت كنظن القصة سالات تم، ولكن ما كنتش عارف بلي الفراق ما كانش هو النهاية، كان غير البداية الحقيقية.
+
+من بعد ما تفارقنا، كل واحد فينا شد طريقو.
+
+هند كانت كتبغيني بزاف، وعانات بزاف بسبابي. حاولت تصاحب باش تنساني، ولكن ما قدراتش تنساني. القلب ديالها بقى شاد فيا وخا أنا ما كنتش حداها.
+
+أما أنا، تصاحبت وعشت حياتي عادي، وكنت ناسيها. ولا هكاك كنت كنظن.
+
+حتى اكتشفت بلي أنا براسي وليت كنبغيها.
+
+وهي حتى هي كانت مازال كتبغيني، ولكن حتى واحد فينا ما قدر يدوي، وحتى واحد ما قدر يعترف للآخر بالمشاعر ديالو. بقينا ساكتين، وكل واحد شايل في قلبو كلام ما تقالش.
+
+دازت الأيام وشدينا العطلة الصيفية. في ديك العطلة كنت كنخرج أنا وواحد الدري صاحبي، وكنا قريبين ندخلو للسنة الجديدة.
+
+هاد الصديق كان في مثابة خو كبير لهند، ولكن كان ديما كيدوي ليا عليها وكيحاول يحرضني عليها، باش تبقى ليه هو بوحدو. وأنا ما كنتش كنهتم بيه ولا بكلامو.
+
+ما كنتش عارف بلي داك الصديق غادي يكون سبب في بزاف ديال المشاكل من بعد.`},
+{label:"الفصل الثالث",t:"الفصل الثالث: التصويرة",x:`ما كنتش عارف بلي داك الصديق غادي يكون سبب في بزاف ديال الحوايج.
+
+كان كيحرضني على هند بزاف، وكيقول ليا عليها بزاف ديال الحوايج خايبين. ولكن أنا في قلبي كنت متأكد بلي هي ما كديرش داكشي. وخا سكت، ما كنتش مصدقو.
+
+دازت الأيام، وقربنا ندخلو نقراو.
+
+أنا قلت في راسي صافي، ما غاديش نعاود نشوف هند. هي كتسكن بعيدة عليا وكتجي في الطوبيس للمدرسة، وقلت إلا طلعات للسانكيام غادي تمشي لمدرسة أخرى، وغادي تسالي الحكاية بلا ما نعاودو نتلاقاو.
+
+ولكن واحد النهار تلاقيت أنا وداك الدري كيف ما كنا كنخرجو ديما، ووراني تصويرة ديال واحد البنت.
+
+بقيت كنشوف فيها، وجاتني كتشبه لهند بزاف.
+قلت ليه: واش هادي هند؟
+قال ليا: لا، هادي راه الصديقة ديالي.
+
+ما ارتحتش. قلت ليه: صيفط ليا التصويرة، غادي ندوي مع هند ونسولها.
+صيفط ليا التصويرة، ودويت مع هند عليها.
+
+ما كنتش عارف بلي غير تصويرة وحدة غادي ترجع تحل باب كنت كنظنو تسد.`},
+{label:"الفصل الرابع",t:"الفصل الرابع: رجعنا كيف ما كنا",x:`ما كنتش عارف بلي غير تصويرة وحدة غادي ترجع تحل باب كنت كنظنو تسد.
+
+من بعد ما دوينا على ديك التصويرة، هي حاولت تجاهلني وتبعد مني. وأنا كنت باغي نرجع معاها.
+
+قلت ليها: احترميني شوية.
+قالت ليا: ما غاديش نحترمك.
+
+أنا درت راسي ما سمعتش داكشي، وقلت ليها: واش نتلاقاو؟
+كنا في وقت القراية، وقالت ليا: أنا غادي نجي عندك للمدرسة.
+
+وفعلا جات، وتلاقينا. قلت ليها: نساو كلشي، ونرجعو كيف ما كنا.
+ورجعنا.
+
+دازت الأيام، مرة كنتدابزو ومرة كنتصالحو، ولكن القلوب تقربات بزاف. ولينا كنبغيو بعضياتنا بزاف، أكثر من الأول.
+
+دابا عندنا عام وحنا مصاحبين. وقعو بزاف ديال المشاكل، وتخاصمنا وتصالحنا، ولكن في النهاية مازال مع بعضياتنا.
+
+وهادي ماشي نهاية القصة، حيت القصة مازال كتكتب كل نهار.
+وإلا كان شي جديد، إن شاء الله غادي نعاودو ليكم.`},
+{label:"الخاتمة",t:"الخاتمة: كلمة لهند",x:`وفي الأخير، بغيت نقول ليك واحد الكلمة يا هند:
+
+أنا كنبغيك بزاف.
+
+وخا كنتدابزو، كنبقى ديما كنبغيك. وخا كنتعصب عليك وكنغوت عليك، كنحماق عليك بزاف.
+
+كنبغيك يا هند إلى الأبد، وإن شاء الله غادي نتقاتل على ودك، وغادي ندير أي حاجة في جهدي باش نعيشك في أمان وسعادة، ونبنيو أسرة أنا وياك إن شاء الله.
+
+يا هند
+
+يا هند، يا ضو عينيا في الظلام
+يا أول حب سكن قلبي بلا كلام
+من نهار شفتك في بن زكري
+تبدل عمري، وتبدلت الأيام
+
+تفارقنا، وبعدنا، وطال الطريق
+وبقى حبك في قلبي ما كيضيق
+حاولت ننسى، وحاولتي تنساي
+ولكن القلب ما كينسى الرفيق
+
+وخا كنتدابزو ونغوت ونعصب
+حبك في صدري عمر ما يهرب
+نتي الأمان، ونتي السعادة
+ونتي الحلم اللي عليه كنتعب
+
+كنبغيك اليوم، وغدا، وللأبد
+حب ما يتبدل وخا يطول الأمد
+وإن شاء الله نبنيو دارنا بجوج
+ونعيشو في هناء، يد في يد
+
+النهاية المؤقتة...`}
+]}
+];
+let story=+localStorage.story||0,chapter=+localStorage.chapter||0;
+let size=+localStorage.fontSize||20;
+let favs=JSON.parse(localStorage.favs||"[]");
+if(localStorage.theme==="light")document.body.classList.add("light");
+function save(){localStorage.story=story;localStorage.chapter=chapter;localStorage.fontSize=size;localStorage.favs=JSON.stringify(favs)}
+function renderList(data){reader.style.display="none";list.style.display="grid";list.innerHTML="";
+(data||stories).forEach(s=>{let i=stories.indexOf(s);
+list.innerHTML+=`<div class="card"><button class="fav" onclick="favCard(${i})">${favs.includes(i)?"❤️":"🤍"}</button><h2>${s.title}</h2><p>${s.desc}</p><p>4 فصول والخاتمة</p><button onclick="openStory(${i})">▶ اقرا</button></div>`});
+if(!(data||stories).length)list.innerHTML="<p>ما عندك حتى قصة في المفضلة ❤️</p>"}
+function openStory(i){story=i;if(+localStorage.story!==i)chapter=0;showChapter()}
+function showChapter(){save();list.style.display="none";reader.style.display="block";
+let s=stories[story],c=s.chapters[chapter];
+storyTitle.innerText=s.title;chapterTitle.innerText=c.t;
+text.innerText=c.x;text.style.fontSize=size+"px";
+favBtn.innerText=favs.includes(story)?"❤️":"🤍";chapters.innerHTML="";
+s.chapters.forEach((ch,i)=>chapters.innerHTML+=`<button class="${i===chapter?'on':''}" onclick="chapter=${i};showChapter()">${ch.label}</button>`);
+scrollTo(0,0)}
+function move(d){let n=chapter+d;if(n<0||n>=stories[story].chapters.length)return alert("ما كاينش فصل آخر");chapter=n;showChapter()}
+function font(d){size=Math.max(15,Math.min(34,size+d*2));save();text.style.fontSize=size+"px"}
+function toggleTheme(){document.body.classList.toggle("light");localStorage.theme=document.body.classList.contains("light")?"light":"dark"}
+function toggleFav(){favCard(story);showChapter()}
+function favCard(i){favs=favs.includes(i)?favs.filter(x=>x!==i):[...favs,i];save();renderList()}
+function showFavs(){renderList(stories.filter((s,i)=>favs.includes(i)))}
+function home(){renderList()}
+renderList();
+</script></body></html>
