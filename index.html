@@ -1,101 +1,493 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>GINITRA</title>
-<style>
-body{margin:0;background:#07130c;color:#fff;font-family:Arial;text-align:center;overflow:hidden}
-h1{font-size:56px;color:#00e676;margin:45px 0 0;letter-spacing:3px}
-button,input{font-size:17px;padding:10px 14px;border-radius:13px;border:0;margin:3px}
-button{background:#00a152;color:#fff}
-#game{display:none}canvas{width:100vw;height:58vh;display:block;background:#4c9a52}
-#hud,#msg{background:#122419;padding:7px}
-.act button{background:#263238;font-size:14px}
-.pad button{width:62px;height:62px;border-radius:50%;font-size:24px;background:#263238;padding:0}
-#phone{display:none;background:#1c2b21;padding:10px;margin:5px;border-radius:15px}
-</style></head><body>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>GINITRA - جينيترا</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-touch-callout: none; }
+    body { background: #0d0f0e; overflow: hidden; font-family: Tahoma, Arial, sans-serif; color: #fff; }
+    canvas { display: block; width: 100vw; height: 100vh; }
 
-<div id="menu"><div style="font-size:80px">🏍️🧕</div><h1>GINITRA</h1>
-<p>وهيب ❤️ هند - القنيطرة</p>
-<input id="age" type="number" placeholder="دخل العمر"><br>
-<button onclick="start()">▶ العب</button></div>
+    /* شاشة البداية */
+    #start-screen {
+      position: fixed; inset: 0; background: linear-gradient(135deg, #0b1f15, #111111);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 100; text-align: center; padding: 20px;
+    }
+    #start-screen h1 {
+      font-size: 56px; color: #d4af37; letter-spacing: 6px;
+      text-shadow: 0 4px 15px rgba(212,175,55,0.45); margin-bottom: 6px;
+    }
+    #start-screen p { color: #2ecc71; margin-bottom: 24px; font-size: 16px; }
+    #age-input {
+      width: 140px; padding: 12px; font-size: 18px; text-align: center;
+      border: 2px solid #d4af37; border-radius: 10px; background: #181a19; color: #fff; margin-bottom: 16px;
+    }
+    #play-btn {
+      padding: 14px 48px; font-size: 20px; font-weight: bold; border: none;
+      border-radius: 12px; background: #2ecc71; color: #0b0d0c; cursor: pointer;
+      box-shadow: 0 5px 0 #1b7a43;
+    }
 
-<div id="game"><div id="hud"></div><div id="msg"></div>
-<canvas id="c" width="900" height="650"></canvas>
+    /* HUD */
+    #hud { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+    .minimap {
+      position: absolute; top: 12px; left: 12px; width: 92px; height: 92px;
+      border-radius: 50%; border: 3px solid #d4af37; background: rgba(15,17,16,0.9);
+      overflow: hidden;
+    }
+    #minimap-canvas { width: 100%; height: 100%; }
+    .top-right {
+      position: absolute; top: 12px; right: 12px; text-align: right;
+      background: rgba(12,14,13,0.78); padding: 8px 12px; border-radius: 10px; border: 1px solid #d4af37;
+    }
+    .money { color: #2ecc71; font-size: 18px; font-weight: bold; }
+    .stars { color: #d4af37; font-size: 14px; letter-spacing: 2px; }
+    .time-badge { font-size: 12px; color: #e5e7eb; }
+    .bike-badge { font-size: 11px; color: #d4af37; margin-top: 2px; }
+    .bar { width: 104px; height: 7px; background: #262a28; border-radius: 4px; margin-top: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; }
+    #hp-fill { background: #e74c3c; width: 100%; }
+    #food-fill { background: #2ecc71; width: 90%; }
+    #sleep-fill { background: #d4af37; width: 95%; }
 
-<div id="phone"><b>📱 واتساب</b><div id="chat"></div>
-<button onclick="sendMsg('أنا جاي للدار')">أنا جاي للدار</button>
-<button onclick="sendMsg('أنا خارج نخدم')">أنا خارج نخدم</button>
-<button onclick="phone.style.display='none'">سد</button></div>
+    .mission-banner {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      background: rgba(12,14,13,0.82); border: 1px solid #d4af37; color: #d4af37;
+      padding: 6px 14px; border-radius: 20px; font-size: 13px; white-space: nowrap;
+    }
 
-<div class="act">
-<button onclick="action()">⭐ المهمة</button>
-<button id="kiss" onclick="kiss()" style="display:none;background:#e91e63">💋 قبلة</button>
-<button onclick="takeNumber()">📞 خود نمرتو</button>
-<button onclick="ride()">🏍️ موطور</button>
-<button onclick="steal()">🚗 شفر</button>
-<button onclick="fight()">👊 ضرب</button>
-<button onclick="shop()">🛒 حانوت</button>
-<button onclick="sleepHome()">😴 نعس</button>
-<button onclick="openPhone()">📱 تيليفون</button>
-</div>
+    /* التحكم */
+    #joystick {
+      position: absolute; bottom: 24px; left: 24px; width: 110px; height: 110px;
+      border-radius: 50%; border: 2px solid rgba(255,255,255,0.7); background: rgba(12,14,13,0.45);
+      pointer-events: auto; touch-action: none;
+    }
+    #knob {
+      position: absolute; top: 50%; left: 50%; width: 42px; height: 42px;
+      background: #fff; border-radius: 50%; transform: translate(-50%, -50%);
+    }
+    .controls-right {
+      position: absolute; bottom: 20px; right: 16px; display: grid;
+      grid-template-columns: repeat(2, 54px); gap: 10px; pointer-events: auto;
+    }
+    .ctrl-btn {
+      width: 54px; height: 54px; border-radius: 50%; border: 2px solid #d4af37;
+      background: rgba(12,14,13,0.78); color: #fff; font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ctrl-btn:active { background: #d4af37; color: #0b0d0c; }
 
-<div class="pad">
-<button onpointerdown="dir(0,-1)" onpointerup="dir(0,0)" onpointerleave="dir(0,0)">⬆️</button><br>
-<button onpointerdown="dir(-1,0)" onpointerup="dir(0,0)" onpointerleave="dir(0,0)">⬅️</button>
-<button onpointerdown="dir(1,0)" onpointerup="dir(0,0)" onpointerleave="dir(0,0)">➡️</button><br>
-<button onpointerdown="dir(0,1)" onpointerup="dir(0,0)" onpointerleave="dir(0,0)">⬇️</button>
-</div></div>
+    /* زر التفاعل الديناميكي */
+    #action-btn {
+      display: none; position: absolute; bottom: 156px; right: 20px;
+      padding: 10px 16px; border-radius: 20px; background: #14532d; color: #fff;
+      font-weight: bold; border: 2px solid #d4af37; pointer-events: auto; font-size: 14px;
+    }
 
-<script>
-const missions=["وصل مع هند بالموطور وكري دار في القصبة","جيب الخبز والحليب لهند","تعرف على مول الحانوت","وصل أول طلبية بالموطور","رجع الموطور من الشفار","خدم نهار في التوصيل","جمع فلوس الكرا","وصل سلعة للسوق","عاون جارك يصلح طوموبيلتو","ربح السباق وجيب منصور من كازا","وصل طلبية بعيدة","هرب من البوليس","تعرف على خدام الميناء","وصل صندوق للميناء","ما تخلي حتى واحد يتبعك","جمع فلوس موطور SH","خدم حارس مستودع","منع الشفارة من المستودع","تبع طوموبيل بلا ما يشوفك","وصل رسالة سرية","جيب الوراق من الدار","هرب من العصابة","خبي السلعة","وصل طوموبيل للكراج","ربح سباق القنيطرة","عاون صاحبك يهرب","دخل للميناء بلا ما يشوفوك","جيب صندوق من السفينة","هرب في الطريق السريع","جمع فلوس دار حسن","عاون مول الحانوت ضد العصابة","تبع رئيس العصابة الصغير","جيب الفلوس من المخبأ","هرب من البوليس والعصابة","خبي هند ومنصور","رجع للقصبة بحذر","تسلل للدار","وصل عائلتك لبلاصة آمنة","قابل اللي غادي يعاونك","دير فخ للعصابة","هرب من المستودع","سوق الكاميو للميناء","منع العصابة تهرب بالسفينة","طارد رئيس العصابة","دخل لفيلا رئيس العصابة","جيب الدليل","وصل الدليل للبوليس","نقذ صاحبك","المواجهة الكبيرة في الميناء","اهزم رئيس العصابة ورجع لعائلتك"];
-let x=250,y=520,dx=0,dy=0,hp=100,money=80,food=100,sleep=100,morale=50,stars=0,hour=9,riding=false;
-let mission=+localStorage.ginitra3||0,contacts=["هند"];
-const c=document.getElementById('c'),ctx=c.getContext('2d'),msg=document.getElementById('msg'),hud=document.getElementById('hud'),phone=document.getElementById('phone');
-const places=[[1250,300],[850,300],[850,780],[1350,780],[300,300],[1450,540]];
-const things=[
-["🏠",1250,210,"دارنا - القصبة"],["🏪",850,700,"الحانوت"],["🏥",300,210,"السبيطار"],
-["⚓",1350,700,"الميناء"],["🛒",300,700,"السوق"],["🔧",850,210,"الكراج"],
-["🌳",550,250,""],["🌳",1050,600,""],["🌳",500,850,""],["🌴",1450,250,""],
-["🚗",600,520,"داسيا"],["🚙",1050,455,"سانديرو"],["🏍️",390,590,"C90"]];
-function start(){if(!age.value)return alert("دخل العمر");menu.style.display="none";game.style.display="block";
-setInterval(()=>{hour=(hour+1)%24;food=Math.max(0,food-1);sleep=Math.max(0,sleep-1)},6000);loop()}
-function dir(a,b){dx=a;dy=b}
-function say(t){msg.innerText=t}
-function target(){return places[mission%places.length]}
-function loop(){let s=riding?7:4;x=Math.max(60,Math.min(1540,x+dx*s));y=Math.max(120,Math.min(940,y+dy*s));draw();requestAnimationFrame(loop)}
-function emoji(e,a,b,size,label){ctx.font=size+"px Arial";ctx.textAlign="center";ctx.fillText(e,a,b);
-if(label){ctx.font="bold 22px Arial";ctx.fillStyle="#fff";ctx.strokeStyle="#000";ctx.lineWidth=4;
-ctx.strokeText(label,a,b+38);ctx.fillText(label,a,b+38)}}
-function draw(){let camX=Math.max(0,Math.min(700,x-450)),camY=Math.max(0,Math.min(350,y-325));
-ctx.fillStyle=hour>19||hour<6?"#2d5a35":"#4c9a52";ctx.fillRect(0,0,900,650);
-ctx.save();ctx.translate(-camX,-camY);
-ctx.fillStyle="#3d3d3d";ctx.fillRect(0,470,1600,130);ctx.fillRect(730,0,130,1000);
-ctx.fillStyle="#fff";for(let i=20;i<1600;i+=80)ctx.fillRect(i,528,45,8);
-for(let i=20;i<1000;i+=80)ctx.fillRect(790,i,8,45);
-things.forEach(t=>emoji(t[0],t[1],t[2],95,t[3]));
-emoji("🧕",1180,430,78,"هند");
-if(mission>=10)emoji("🧑",1260,430,72,"منصور");
-emoji("🧔",850,625,72,"مول الحانوت");
-let t=target();emoji("⭐",t[0],t[1],70,"المهمة");
-if(stars)emoji("👮",x+130,y-80,75,"بوليسي");
-emoji(riding?"🏍️":"🚶‍♂️",x,y,82,"وهيب");
-ctx.restore();
-hud.innerText=`🕐 ${hour}:00 | ❤️ ${hp} | 💰 ${money} درهم | 🍞 ${food} | 😴 ${sleep} | 😊 ${morale} ${"⭐".repeat(stars)}`;
-say(mission<50?`المهمة ${mission+1}/50: ${missions[mission]}`:"كملتي اللعبة 🎉");
-document.getElementById('kiss').style.display=Math.hypot(x-1180,y-430)<110?"inline-block":"none";
-if(hp<=0)hospital()}
-function action(){let t=target();if(Math.hypot(x-t[0],y-t[1])>130)return say("سير عند النجمة ⭐");
-money+=20+mission*6;mission++;localStorage.ginitra3=mission;say("كملتي المهمة وتحفظات ✅")}
-function kiss(){morale=Math.min(100,morale+10);say("هند: الله يعاونك أ رجلي العزيز ❤️")}
-function takeNumber(){let n=["مول الحانوت","صاحبك","خدام الميناء","الميكانيكي"][Math.floor(Math.random()*4)];
-if(Math.random()<.3)say(n+": لا، سمح ليا");else if(!contacts.includes(n)){contacts.push(n);say("تزاد في التيليفون: "+n)}else say("عندك نمرتو")}
-function ride(){riding=!riding;say(riding?"ركبتي الموطور 🏍️":"نزلتي من الموطور")}
-function steal(){stars=Math.min(5,stars+1);money+=35;say("شفرتي داسيا، البوليس تابعك!")}
-function fight(){hp-=4;money+=10;say("ضربتي وصديتي 👊")}
-function shop(){if(money<10)return say("ما عندكش الفلوس");money-=10;food=100;hp=Math.min(100,hp+25);say("شريتي الماكلة والحوايج")}
-function sleepHome(){if(Math.hypot(x-1250,y-300)>190)return say("خاصك تكون حدا الدار");
-sleep=100;hp=100;hour=7;say("نعستي وفقتي، هند وجدات ليك الماكلة ❤️")}
-function hospital(){money=Math.max(0,money-5);hp=60;x=300;y=430;stars=0;say("فقتي في السبيطار وهند حداك، نقصات 5 دراهم")}
-function openPhone(){phone.style.display="block";chat.innerHTML="جهات الاتصال: "+contacts.join("، ")}
-function sendMsg(t){chat.innerHTML+=`<br>نتا: ${t}<br>هند: صافي حبيبي أ رجلي ❤️`}
-</script></body></html>
+    /* رسالة الحوار */
+    #dialog {
+      display: none; position: absolute; bottom: 104px; left: 50%; transform: translateX(-50%);
+      background: rgba(12,14,13,0.92); border: 2px solid #d4af37; padding: 10px 18px;
+      border-radius: 12px; font-size: 15px; max-width: 85%; text-align: center; z-index: 20;
+    }
+
+    /* التيليفون - واتساب */
+    #phone {
+      display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 280px; background: #111b21; border: 3px solid #d4af37; border-radius: 24px;
+      padding: 14px; z-index: 50; pointer-events: auto;
+    }
+    .phone-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #2a3942; padding-bottom: 8px; margin-bottom: 10px;
+    }
+    .chat-box { height: 150px; overflow-y: auto; font-size: 13px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .msg { padding: 6px 10px; border-radius: 10px; max-width: 85%; }
+    .msg.hind { background: #202c33; align-self: flex-start; border-right: 3px solid #e84393; }
+    .msg.me { background: #005c4b; align-self: flex-end; }
+    .replies button {
+      width: 100%; padding: 7px; margin-top: 4px; border: none; border-radius: 8px;
+      background: #2ecc71; color: #000; font-weight: bold; font-size: 12px;
+    }
+
+    /* نافذة متجر الحوايج */
+    #wardrobe-modal {
+      display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 290px; background: #111413; border: 2px solid #d4af37; border-radius: 18px;
+      padding: 16px; z-index: 60; pointer-events: auto; text-align: center;
+    }
+    #wardrobe-modal h3 { color: #d4af37; margin-bottom: 12px; font-size: 17px; }
+    .outfit-option {
+      width: 100%; padding: 10px; margin-bottom: 8px; border-radius: 10px;
+      border: 1px solid #2ecc71; background: #19221d; color: #fff; font-size: 14px; font-weight: bold;
+    }
+    .outfit-option.active { border-color: #d4af37; background: #262212; color: #d4af37; }
+    #close-wardrobe {
+      width: 100%; padding: 8px; border: none; border-radius: 8px;
+      background: #d4af37; color: #0b0d0c; font-weight: bold; margin-top: 4px;
+    }
+
+    /* شاشة النوم */
+    #sleep-fade {
+      display: none; position: fixed; inset: 0; background: #000; color: #fff;
+      align-items: center; justify-content: center; font-size: 22px; z-index: 80;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="game"></canvas>
+
+  <!-- شاشة البداية -->
+  <div id="start-screen">
+    <h1>GINITRA</h1>
+    <p>جينيترا - القنيطرة</p>
+    <input type="number" id="age-input" placeholder="دخل العمر" min="10" max="99" value="18" />
+    <button id="play-btn">العب</button>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="minimap"><canvas id="minimap-canvas" width="92" height="92"></canvas></div>
+    <div class="mission-banner" id="mission-text">المهمة 1: سلم على هند فالدار</div>
+
+    <div class="top-right">
+      <div class="time-badge" id="clock">08:00 • نهار</div>
+      <div class="money" id="money">150 DH</div>
+      <div class="bike-badge" id="bike-status">C90: 100%</div>
+      <div class="stars" id="stars">☆☆☆☆☆</div>
+      <div class="bar"><div class="bar-fill" id="hp-fill"></div></div>
+      <div class="bar"><div class="bar-fill" id="food-fill"></div></div>
+      <div class="bar"><div class="bar-fill" id="sleep-fill"></div></div>
+    </div>
+
+    <div id="dialog"></div>
+    <button id="action-btn">تفاعل</button>
+
+    <div id="joystick"><div id="knob"></div></div>
+    <div class="controls-right">
+      <button class="ctrl-btn" id="btn-run">🏃</button>
+      <button class="ctrl-btn" id="btn-ride">🏍️</button>
+      <button class="ctrl-btn" id="btn-wardrobe">🧥</button>
+      <button class="ctrl-btn" id="btn-phone">📱</button>
+    </div>
+  </div>
+
+  <!-- متجر الحوايج -->
+  <div id="wardrobe-modal">
+    <h3>🧥 متجر الحوايج - لباس وهيب</h3>
+    <button class="outfit-option" data-outfit="classic" onclick="selectOutfit('classic', 0)">طقم القصبة الأسود (مجاني)</button>
+    <button class="outfit-option" data-outfit="kenitra" onclick="selectOutfit('kenitra', 25)">طقم أخضر وذهبي (25 DH)</button>
+    <button class="outfit-option" data-outfit="street" onclick="selectOutfit('street', 40)">ستريت وير أبيض (40 DH)</button>
+    <button id="close-wardrobe">سِد</button>
+  </div>
+
+  <!-- التيليفون -->
+  <div id="phone">
+    <div class="phone-header">
+      <span>💬 واتساب - هند 💗</span>
+      <button id="close-phone" style="background:none;border:none;color:#fff;font-size:18px;">✖</button>
+    </div>
+    <div class="chat-box" id="chat-box">
+      <div class="msg hind">فينك أ وهيب؟ وجدت ليك الماكلة فالدار.</div>
+    </div>
+    <div class="replies">
+      <button onclick="sendReply('أنا جاي للدار')">أنا جاي للدار</button>
+      <button onclick="sendReply('أنا خارج نخدم')">أنا خارج نخدم</button>
+      <button onclick="sendReply('وجدي ليا الماكلة')">وجدي ليا الماكلة</button>
+    </div>
+  </div>
+
+  <div id="sleep-fade">تصبح على خير... كيدوز الليل 🌙</div>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const mini = document.getElementById('minimap-canvas');
+    const mctx = mini.getContext('2d');
+
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    resize(); window.addEventListener('resize', resize);
+
+    const outfits = {
+      classic: { name: 'طقم القصبة الأسود', color: '#111111', ring: '#d4af37' },
+      kenitra: { name: 'طقم أخضر وذهبي', color: '#166534', ring: '#d4af37' },
+      street:  { name: 'ستريت وير أبيض', color: '#f8fafc', ring: '#2ecc71' }
+    };
+
+    const defaultState = {
+      money: 150, hp: 100, food: 90, sleep: 95, stars: 0,
+      bikeHealth: 100, outfit: 'classic', ownedOutfits: ['classic'],
+      mission: 1, hour: 8, minute: 0,
+      player: { x: 400, y: 400, speed: 3.2, riding: false }
+    };
+    let state = Object.assign({}, defaultState, JSON.parse(localStorage.getItem('ginitra_save') || '{}'));
+    state.player = Object.assign({}, defaultState.player, state.player || {});
+    state.ownedOutfits = Array.isArray(state.ownedOutfits) ? state.ownedOutfits : ['classic'];
+
+    function saveGame() { localStorage.setItem('ginitra_save', JSON.stringify(state)); }
+
+    const world = { w: 1800, h: 1200 };
+    const places = [
+      { name: 'الدار (القصبة)', x: 250, y: 250, w: 160, h: 120, color: '#8d6e63' },
+      { name: 'الحانوت', x: 650, y: 260, w: 130, h: 100, color: '#2e7d32' },
+      { name: 'متجر الحوايج', x: 950, y: 250, w: 165, h: 110, color: '#1b4332' },
+      { name: 'الكراج والميكانيكي', x: 650, y: 620, w: 185, h: 120, color: '#374151' },
+      { name: 'السوق', x: 950, y: 500, w: 200, h: 140, color: '#b45309' },
+      { name: 'السبيطار', x: 1350, y: 250, w: 180, h: 120, color: '#475569' },
+      { name: 'الميناء', x: 1300, y: 850, w: 280, h: 180, color: '#1d4ed8' }
+    ];
+
+    const hind = { x: 330, y: 400 };
+    const c90 = { x: 440, y: 380 };
+    const npc = { x: 710, y: 390, name: 'مول الحانوت' };
+
+    const missions = [
+      'المهمة 1: سلم على هند فالدار',
+      'المهمة 2: سير عند مول الحانوت وجيب الخبز والحليب',
+      'المهمة 3: بدل اللباس أو صلح C90 فالكراج',
+      'المهمة 4: خدم توصيل بالموطور C90 للميناء'
+    ];
+
+    document.getElementById('play-btn').onclick = () => {
+      document.getElementById('start-screen').style.display = 'none';
+      document.getElementById('hud').style.display = 'block';
+      refreshWardrobeUI();
+      loop();
+    };
+
+    // الـ Joystick
+    const joy = document.getElementById('joystick');
+    const knob = document.getElementById('knob');
+    let jx = 0, jy = 0, dragging = false;
+
+    function updateJoy(cx, cy) {
+      const r = joy.getBoundingClientRect();
+      let dx = cx - (r.left + r.width/2);
+      let dy = cy - (r.top + r.height/2);
+      const d = Math.hypot(dx, dy);
+      if (d > 38) { dx = dx/d*38; dy = dy/d*38; }
+      knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      jx = dx / 38; jy = dy / 38;
+    }
+    joy.addEventListener('touchstart', e => { dragging = true; updateJoy(e.touches[0].clientX, e.touches[0].clientY); });
+    window.addEventListener('touchmove', e => { if(dragging) updateJoy(e.touches[0].clientX, e.touches[0].clientY); });
+    window.addEventListener('touchend', () => { dragging = false; jx = 0; jy = 0; knob.style.transform = 'translate(-50%,-50%)'; });
+
+    // الأزرار
+    let running = false;
+    document.getElementById('btn-run').ontouchstart = () => running = true;
+    document.getElementById('btn-run').ontouchend = () => running = false;
+
+    document.getElementById('btn-ride').onclick = () => {
+      const dist = Math.hypot(state.player.x - c90.x, state.player.y - c90.y);
+      if (!state.player.riding && dist < 70) {
+        if (state.bikeHealth <= 10) {
+          showDialog('الموطور C90 خاصو يتصلح فالكراج! 🔧');
+          return;
+        }
+        state.player.riding = true;
+        showDialog('ركبتي فوق الموطور C90! 🏍️');
+      } else if (state.player.riding) {
+        state.player.riding = false;
+        c90.x = state.player.x + 35; c90.y = state.player.y;
+      }
+    };
+
+    // متجر الحوايج
+    const wardrobeModal = document.getElementById('wardrobe-modal');
+    document.getElementById('btn-wardrobe').onclick = () => {
+      refreshWardrobeUI();
+      wardrobeModal.style.display = 'block';
+    };
+    document.getElementById('close-wardrobe').onclick = () => wardrobeModal.style.display = 'none';
+
+    function refreshWardrobeUI() {
+      document.querySelectorAll('.outfit-option').forEach(btn => {
+        const key = btn.dataset.outfit;
+        btn.classList.toggle('active', state.outfit === key);
+      });
+    }
+
+    window.selectOutfit = function(key, price) {
+      if (!state.ownedOutfits.includes(key)) {
+        if (state.money < price) {
+          showDialog('ما كافياش الفلوس باش تشري هاد الطقم!');
+          return;
+        }
+        state.money -= price;
+        state.ownedOutfits.push(key);
+      }
+      state.outfit = key;
+      saveGame();
+      refreshWardrobeUI();
+      showDialog('لبستي: ' + outfits[key].name + ' ✅');
+    };
+
+    // التيليفون
+    const phone = document.getElementById('phone');
+    document.getElementById('btn-phone').onclick = () => phone.style.display = 'block';
+    document.getElementById('close-phone').onclick = () => phone.style.display = 'none';
+
+    window.sendReply = function(text) {
+      const box = document.getElementById('chat-box');
+      box.innerHTML += `<div class="msg me">${text}</div>`;
+      setTimeout(() => {
+        let rep = text.includes('جاي') ? 'على سلامتك أ عمري، كنتسناك!' :
+                  text.includes('نخدم') ? 'الله يعاونك أ رجلي العزيز ❤️' :
+                  'واخا أحبيبي، ها هي الماكلة كتسخن.';
+        box.innerHTML += `<div class="msg hind">${rep}</div>`;
+        box.scrollTop = box.scrollHeight;
+      }, 600);
+    };
+
+    function showDialog(txt) {
+      const d = document.getElementById('dialog');
+      d.textContent = txt; d.style.display = 'block';
+      clearTimeout(d.t); d.t = setTimeout(() => d.style.display = 'none', 2800);
+    }
+
+    const actionBtn = document.getElementById('action-btn');
+    let currentAction = null;
+    actionBtn.onclick = () => { if (currentAction) currentAction(); };
+
+    setInterval(() => {
+      state.minute += 10;
+      if (state.minute >= 60) { state.minute = 0; state.hour = (state.hour + 1) % 24; }
+      state.food = Math.max(0, state.food - 0.5);
+      state.sleep = Math.max(0, state.sleep - 0.35);
+      if (state.food === 0 || state.sleep === 0) state.hp = Math.max(0, state.hp - 1);
+    }, 2000);
+
+    function draw() {
+      const spd = state.player.riding ? 6.2 : (running ? 4.8 : 3.0);
+      const prevX = state.player.x, prevY = state.player.y;
+      state.player.x = Math.max(30, Math.min(world.w - 30, state.player.x + jx * spd));
+      state.player.y = Math.max(30, Math.min(world.h - 30, state.player.y + jy * spd));
+
+      const moved = Math.hypot(state.player.x - prevX, state.player.y - prevY);
+      if (state.player.riding && moved > 0.2) {
+        c90.x = state.player.x; c90.y = state.player.y;
+        state.bikeHealth = Math.max(10, state.bikeHealth - moved * 0.015);
+      }
+
+      const camX = state.player.x - canvas.width / 2;
+      const camY = state.player.y - canvas.height / 2;
+
+      const isNight = state.hour >= 20 || state.hour < 6;
+      ctx.fillStyle = isNight ? '#141a21' : '#c2b280';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.translate(-camX, -camY);
+
+      ctx.fillStyle = '#3f4442';
+      ctx.fillRect(0, 440, world.w, 80);
+      ctx.fillRect(540, 0, 80, world.h);
+
+      places.forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 2.5;
+        ctx.strokeRect(p.x, p.y, p.w, p.h);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 14px Tahoma';
+        ctx.fillText(p.name, p.x + 12, p.y + 26);
+      });
+
+      if (!state.player.riding) {
+        ctx.fillStyle = state.bikeHealth > 35 ? '#e74c3c' : '#d97706';
+        ctx.fillRect(c90.x - 16, c90.y - 8, 32, 16);
+        ctx.fillStyle = '#fff'; ctx.font = '11px Arial';
+        ctx.fillText(`C90 ${Math.round(state.bikeHealth)}%`, c90.x - 24, c90.y - 12);
+      }
+
+      ctx.fillStyle = '#e84393';
+      ctx.beginPath(); ctx.arc(hind.x, hind.y, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillText('هند', hind.x - 10, hind.y - 18);
+
+      ctx.fillStyle = '#2ecc71';
+      ctx.beginPath(); ctx.arc(npc.x, npc.y, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillText('مول الحانوت', npc.x - 28, npc.y - 18);
+
+      const curOutfit = outfits[state.outfit] || outfits.classic;
+      ctx.fillStyle = state.player.riding ? '#e74c3c' : curOutfit.color;
+      ctx.beginPath(); ctx.arc(state.player.x, state.player.y, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = curOutfit.ring; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = '#d4af37'; ctx.fillText('وهيب', state.player.x - 14, state.player.y - 20);
+
+      ctx.restore();
+
+      const dHind = Math.hypot(state.player.x - hind.x, state.player.y - hind.y);
+      const dShop = Math.hypot(state.player.x - npc.x, state.player.y - npc.y);
+      const dClothes = Math.hypot(state.player.x - 1032, state.player.y - 305);
+      const dGarage = Math.hypot(state.player.x - 742, state.player.y - 680);
+      const dHome = Math.hypot(state.player.x - 330, state.player.y - 310);
+
+      if (dHind < 55) {
+        actionBtn.style.display = 'block'; actionBtn.textContent = '💋 قبلة لهند';
+        currentAction = () => {
+          showDialog('هند: الله يعاونك أ رجلي العزيز ❤️');
+          if (state.mission === 1) { state.mission = 2; saveGame(); }
+        };
+      } else if (dShop < 60) {
+        actionBtn.style.display = 'block'; actionBtn.textContent = '🥖 شري ماكلة (10 DH)';
+        currentAction = () => {
+          if (state.money >= 10) {
+            state.money -= 10; state.food = 100;
+            showDialog('مول الحانوت: بصحتك أ وهيب!');
+            if (state.mission === 2) { state.mission = 3; saveGame(); }
+          }
+        };
+      } else if (dClothes < 75) {
+        actionBtn.style.display = 'block'; actionBtn.textContent = '🧥 فتح متجر الحوايج';
+        currentAction = () => { refreshWardrobeUI(); wardrobeModal.style.display = 'block'; };
+      } else if (dGarage < 80) {
+        actionBtn.style.display = 'block'; actionBtn.textContent = '🔧 صلح C90 (20 DH)';
+        currentAction = () => {
+          if (state.bikeHealth >= 99) { showDialog('الموطور C90 راه مزيان 100%!'); return; }
+          if (state.money < 20) { showDialog('ما كافياش 20 DH للإصلاح!'); return; }
+          state.money -= 20; state.bikeHealth = 100;
+          saveGame();
+          showDialog('الميكانيكي: صلحنا ليك C90، طريق السلامة! 🔧');
+        };
+      } else if (dHome < 55) {
+        actionBtn.style.display = 'block'; actionBtn.textContent = '🛌 نعس ورتاح';
+        currentAction = () => {
+          document.getElementById('sleep-fade').style.display = 'flex';
+          setTimeout(() => {
+            state.sleep = 100; state.hp = 100; state.hour = 8;
+            document.getElementById('sleep-fade').style.display = 'none';
+            showDialog('صباح الخير! هند وجدات ليك الفطور.');
+            saveGame();
+          }, 1800);
+        };
+      } else {
+        actionBtn.style.display = 'none'; currentAction = null;
+      }
+
+      document.getElementById('money').textContent = state.money + ' DH';
+      document.getElementById('bike-status').textContent = `C90: ${Math.round(state.bikeHealth)}%`;
+      document.getElementById('stars').textContent = '★'.repeat(state.stars) + '☆'.repeat(5 - state.stars);
+      document.getElementById('clock').textContent =
+        `${String(state.hour).padStart(2,'0')}:${String(state.minute).padStart(2,'0')} • ${isNight ? 'ليل' : 'نهار'}`;
+      document.getElementById('hp-fill').style.width = state.hp + '%';
+      document.getElementById('food-fill').style.width = state.food + '%';
+      document.getElementById('sleep-fill').style.width = state.sleep + '%';
+      document.getElementById('mission-text').textContent = missions[state.mission - 1] || 'حر في القنيطرة!';
+
+      mctx.clearRect(0, 0, 92, 92);
+      const sx = 92 / world.w, sy = 92 / world.h;
+      places.forEach(p => {
+        mctx.fillStyle = p.color;
+        mctx.fillRect(p.x * sx, p.y * sy, p.w * sx, p.h * sy);
+      });
+      mctx.fillStyle = '#e84393'; mctx.fillRect(hind.x * sx - 2, hind.y * sy - 2, 4, 4);
+      mctx.fillStyle = '#fff'; mctx.fillRect(state.player.x * sx - 3, state.player.y * sy - 3, 6, 6);
+    }
+
+    function loop() { draw(); requestAnimationFrame(loop); }
+  </script>
+</body>
+</html>
