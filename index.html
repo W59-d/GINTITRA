@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>GINITRA</title>
+<style>
+body{margin:0;background:#111;color:#fff;font-family:Arial;text-align:center;overflow:hidden}
+h1{font-size:52px;color:#00e676;letter-spacing:3px;margin-top:60px}
+input,button{font-size:18px;padding:10px 16px;border-radius:12px;border:0;margin:4px}
+button{background:#00a152;color:#fff}
+#game{display:none}canvas{width:100vw;height:52vh;display:block;background:#3f7d46}
+#hud,#msg{background:#1c1c1c;padding:7px}
+.pad button{width:56px;height:56px;border-radius:50%;font-size:22px;padding:0}
+.act button{background:#333;font-size:14px}
+#phone{display:none;background:#222;margin:5px;padding:10px;border-radius:15px}
+</style></head><body>
+
+<div id="menu"><h1>GINITRA</h1><p>جينيترا - وهيب وهند ومنصور - القنيطرة</p>
+<input id="age" type="number" placeholder="دخل العمر بلا تسجيل"><br>
+<button onclick="start()">▶ العب</button></div>
+
+<div id="game"><div id="hud"></div><div id="msg"></div>
+<canvas id="c" width="900" height="520"></canvas>
+
+<div id="phone"><b>📱 واتساب</b><div id="chat"></div>
+<button onclick="sendMsg('أنا جاي للدار')">أنا جاي للدار</button>
+<button onclick="sendMsg('أنا خارج نخدم')">أنا خارج نخدم</button>
+<button onclick="sendMsg('وجدّي ليا الماكلة')">وجدّي ليا الماكلة</button>
+<button onclick="phone.style.display='none'">سد</button></div>
+
+<div class="act">
+<button onclick="action()">⭐ المهمة</button>
+<button id="kiss" onclick="kiss()" style="display:none;background:#e91e63">💋 قبلة</button>
+<button onclick="takeNumber()">📞 خود نمرتو</button>
+<button onclick="ride()">🏍️ موطور</button>
+<button onclick="steal()">🚗 شفر داسيا</button>
+<button onclick="fight()">👊 ضرب</button>
+<button onclick="shop()">🛒 حانوت وحوايج</button>
+<button onclick="sleepHome()">🚿 دوش ونعس</button>
+<button onclick="radio()">📻 راديو</button>
+<button onclick="openPhone()">📱 تيليفون</button>
+</div>
+
+<div class="pad">
+<button ontouchstart="move(0,-1)">⬆️</button><br>
+<button ontouchstart="move(-1,0)">⬅️</button>
+<button ontouchstart="move(1,0)">➡️</button><br>
+<button ontouchstart="move(0,1)">⬇️</button>
+</div></div>
+
+<script>
+const missions=["وصل مع هند بالموطور وكري دار في القصبة","جيب الخبز والحليب لهند","تعرف على مول الحانوت","وصل أول طلبية بالموطور","رجع الموطور من الشفار","خدم نهار في التوصيل","جمع فلوس الكرا","وصل سلعة للسوق","عاون جارك يصلح طوموبيلتو","ربح السباق وجيب منصور 15 عام من كازا","وصل طلبية بعيدة","هرب من البوليس","تعرف على خدام الميناء","وصل صندوق للميناء في الليل","ما تخلي حتى واحد يتبعك للدار","جمع فلوس موطور SH","خدم حارس مستودع","منع الشفارة من المستودع","تبع طوموبيل بلا ما يشوفك","وصل رسالة سرية","جيب الوراق من الدار","هرب من العصابة","خبي السلعة قبل البوليس","وصل طوموبيل مسروقة للكراج","ربح سباق القنيطرة الكبير","عاون صاحبك يهرب","دخل للميناء بلا ما يشوفوك","جيب صندوق من السفينة","هرب في الطريق السريع","جمع فلوس دار حسن لهند ومنصور","عاون مول الحانوت ضد العصابة","تبع رئيس العصابة الصغير","جيب الفلوس من المخبأ","هرب من البوليس والعصابة بجوج","خبي هند ومنصور في بلاصة آمنة","رجع للقصبة والدار مراقبة","تسلل للدار وخود الحوايج المهمة","وصل عائلتك لدار صاحبك","قابل الراجل اللي غادي يعاونك","دير فخ للعصابة في المستودع","هرب من المستودع والعافية شاعلة","سوق كاميو للميناء","منع العصابة تهرب بالسفينة","طارد رئيس العصابة بالموطور","دخل لفيلا رئيس العصابة","جيب الدليل اللي يفضح العصابة","وصل الدليل للبوليس","نقذ صاحبك من العصابة","المواجهة الكبيرة في الميناء","اهزم رئيس العصابة ورجع تعيش مرتاح مع هند ومنصور"];
+let x=80,y=300,hp=100,money=80,food=100,sleep=100,morale=50,stars=0,hour=8,riding=false,color="#2196f3",mission=+localStorage.ginitra||0,contacts=["هند"],song=0;
+const songs=["راديو: أغاني مغربية 🎵","راديو: راي 🎵","راديو: أخبار القنيطرة 📻","راديو ساكت"];
+const c=document.getElementById('c'),ctx=c.getContext('2d'),msg=document.getElementById('msg'),hud=document.getElementById('hud'),phone=document.getElementById('phone');
+const places=[[700,130],[520,130],[520,390],[760,390],[150,120],[820,260]];
+function start(){if(!age.value)return alert("دخل العمر");menu.style.display="none";game.style.display="block";
+say("المشهد اللول: وهيب وهند جايين بجوج في الموطور من كازا للقنيطرة، الديور ديال الكرا باينين في الخريطة");
+setInterval(()=>{hour=(hour+1)%24;food=Math.max(0,food-2);sleep=Math.max(0,sleep-2);if(!food||!sleep)hp-=2;draw()},4000);draw()}
+function say(t){msg.innerText=t}
+function target(){return places[mission%places.length]}
+function draw(){ctx.fillStyle=hour>19||hour<6?"#1b3a24":"#3f7d46";ctx.fillRect(0,0,900,520);
+ctx.fillStyle="#555";ctx.fillRect(0,240,900,100);ctx.fillRect(420,0,90,520);ctx.fillRect(0,80,900,55);
+ctx.fillStyle="#fff";for(let i=0;i<900;i+=60)ctx.fillRect(i,285,35,6);
+box(650,150,180,105,"#ffcc80","دار الكرا - القصبة");box(470,350,150,95,"#90caf9","حانوت ومتجر حوايج");
+box(80,150,150,95,"#fff","السبيطار 5 دراهم");box(740,350,140,90,"#bcaaa4","الميناء");
+box(90,350,150,90,"#ce93d8","السوق");box(520,150,130,80,"#a5d6a7","الكراج والميكانيكي");
+person(690,300,"#f48fb1","هند 🧕 وردي");if(mission>=10)person(735,300,"#ffeb3b","منصور 15");
+person(545,320,"#795548","مول الحانوت");person(790,320,"#607d8b","خدام الميناء");
+ctx.fillStyle="#d32f2f";ctx.fillRect(300,255,78,38);ctx.fillStyle="#fff";ctx.fillText("داسيا لوغان",295,250);
+ctx.fillStyle="#f57c00";ctx.fillRect(300,300,70,34);ctx.fillStyle="#fff";ctx.fillText("سانديرو",310,295);
+ctx.fillStyle="#111";ctx.fillRect(180,310,55,25);ctx.fillStyle="#fff";ctx.fillText("C90 / SH",175,305);
+person(x,y,color,riding?"وهيب 🏍️":"وهيب");
+let t=target();ctx.fillStyle="gold";ctx.beginPath();ctx.arc(t[0],t[1],18,0,7);ctx.fill();ctx.fillStyle="#000";ctx.fillText("⭐",t[0]-10,t[1]+6);
+if(stars)person(Math.min(850,x+100),Math.max(60,y-80),"#00008b","بوليسي 🚔");
+hud.innerText=`🕐 ${hour}:00 | ❤️ ${hp} | 💰 ${money} درهم | 🍞 ${food} | 😴 ${sleep} | 😊 ${morale} | ${"⭐".repeat(stars)}`;
+if(mission<50)say(`المهمة ${mission+1}/50: ${missions[mission]} | بين المهمات راك حر تسارا وتشفر`);
+else say("كملتي GINITRA كاملة 🎉 راك حر في القنيطرة");
+kissBtn();if(hp<=0)hospital()}
+function kissBtn(){document.getElementById('kiss').style.display=Math.hypot(x-690,y-300)<75?"inline-block":"none"}
+function box(a,b,w,h,col,t){ctx.fillStyle=col;ctx.fillRect(a,b,w,h);ctx.fillStyle="#000";ctx.font="16px Arial";ctx.fillText(t,a+6,b-7)}
+function person(a,b,col,t){ctx.fillStyle=col;ctx.beginPath();ctx.arc(a,b,22,0,7);ctx.fill();ctx.fillStyle="#fff";ctx.font="16px Arial";ctx.fillText(t,a-28,b-30)}
+function move(dx,dy){let s=riding?48:26;x=Math.max(25,Math.min(875,x+dx*s));y=Math.max(25,Math.min(495,y+dy*s));
+if(Math.random()<.025){hp-=6;say("طحتي، نقص ليك الدم شوية")}draw()}
+function action(){let t=target();if(Math.hypot(x-t[0],y-t[1])>95)return say("سير عند النجمة الصفراء ⭐ في الخريطة");
+money+=20+mission*6;mission++;localStorage.ginitra=mission;stars=Math.max(0,stars-1);
+say(mission==10?"منصور وصل من كازا وبقى ساكن معاكم ❤️":"كملتي المهمة وتحفظات اللعبة ✅");draw()}
+function kiss(){morale=Math.min(100,morale+10);say("هند: الله يعاونك أ رجلي العزيز ❤️");draw()}
+function takeNumber(){let n=["مول الحانوت","صاحبك","خدام الميناء","الميكانيكي","جارك"][Math.floor(Math.random()*5)];
+if(Math.random()<.3)say(n+": لا، سمح ليا");else if(!contacts.includes(n)){contacts.push(n);say("تزاد في التيليفون: "+n)}else say("عندك نمرتو من قبل");draw()}
+function ride(){riding=!riding;say(riding?"ركبتي على الموطور 🏍️":"نزلتي من الموطور");draw()}
+function steal(){stars=Math.min(5,stars+1);money+=35;riding=false;say("شفرتي طوموبيل، البوليس تابعك بالنجوم!");draw()}
+function fight(){hp-=4;money+=10;say("ضربتي بيديك وصديتي، ربحتي 10 دراهم");draw()}
+function shop(){if(money<10)return say("ما عندكش الفلوس");money-=10;food=100;hp=Math.min(100,hp+25);
+color=["#2196f3","#e91e63","#ff9800","#4caf50","#9c27b0"][Math.floor(Math.random()*5)];
+say("شريتي الماكلة وحوايج جداد لوهيب من المتجر");draw()}
+function sleepHome(){if(Math.hypot(x-740,y-200)>170)return say("خاصك تكون حدا الدار في القصبة");
+sleep=100;hp=100;food=80;hour=7;say("هند: نوض دوش ترتاح. دشتي ونعستي، الشاشة كحالت، وفقتي في الصباح على ماكلتها وقالت الله يعاونك أ رجلي العزيز");draw()}
+function hospital(){if(money>=5){money-=5;say("حادثة خطيرة، فقتي في السبيطار وهند حداك، نقصات 5 دراهم")}
+else say("ما عندكش 5 دراهم، هند مشات تجيب الفلوس ورجعات بعد 5 دقايق ديال وقت اللعبة، وفقتي وهي حداك");
+hp=60;x=155;y=270;stars=0;draw()}
+function radio(){song=(song+1)%songs.length;say(songs[song]);draw()}
+function openPhone(){phone.style.display="block";chat.innerHTML="جهات الاتصال: "+contacts.join("، ")}
+function sendMsg(t){let r=t.includes("الماكلة")?"صافي حبيبي، غادي نوجدها ليك أ رجلي ❤️":t.includes("نخدم")?"الله يعاونك أ رجلي العزيز ❤️":"صافي حبيبي، أنا خارجة أ رجلي ❤️";
+chat.innerHTML+=`<br>نتا: ${t}<br>هند: ${r}`}
+</script></body></html>
