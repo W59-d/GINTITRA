@@ -1,168 +1,110 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مكتبة القصص</title>
+<title>Water Shortage in Morocco</title>
 <style>
-:root{--bg:#0a0a0a;--card:#161616;--text:#fff;--green:#00c853;--gold:#d4af37}
-body.light{--bg:#fff;--card:#f2f2f2;--text:#111}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial}
-header{position:sticky;top:0;background:var(--bg);padding:14px;border-bottom:2px solid var(--gold);z-index:5}
-h1{margin:0;color:var(--green)}.sub{color:var(--gold);font-size:14px}
-.tools button,.nav button{background:var(--card);color:var(--text);border:1px solid var(--gold);padding:9px 13px;border-radius:12px;margin:3px;font-size:16px}
-#list{padding:14px;display:grid;gap:12px}
-.card{background:var(--card);border:1px solid #333;border-radius:18px;padding:16px}
-.card h2{margin:0 0 6px;color:var(--gold)}
-.card button{background:var(--green);color:#fff;border:0;padding:10px 16px;border-radius:12px;font-size:16px}
-.fav{background:none!important;border:0!important;font-size:24px!important;float:left}
-#reader{display:none;padding:18px;max-width:800px;margin:auto}
-#chapters{display:flex;gap:7px;overflow-x:auto;padding:10px 0}
-#chapters button{white-space:nowrap;background:var(--card);color:var(--text);border:1px solid var(--green);padding:8px 13px;border-radius:20px}
-#chapters button.on{background:var(--green);color:#fff}
-#text{line-height:2;white-space:pre-line}
-.nav{display:flex;justify-content:space-between;margin:25px 0}
-</style></head><body>
-<header><h1>📚 مكتبة القصص</h1>
-<div class="sub">قصص بالعربية والدارجة، خفيفة وبلا تسجيل دخول</div>
-<div class="tools">
-<button onclick="toggleTheme()">🌙 / ☀️</button>
-<button onclick="font(1)">A+</button><button onclick="font(-1)">A-</button>
-<button onclick="showFavs()">❤️ المفضلة</button>
-<button onclick="home()">🏠 الرئيسية</button>
-</div></header>
-<div id="list"></div>
-<div id="reader">
-<button class="fav" id="favBtn" onclick="toggleFav()">🤍</button>
-<h2 id="storyTitle"></h2><div id="chapters"></div>
-<h3 id="chapterTitle"></h3><div id="text"></div>
-<div class="nav"><button onclick="move(-1)">⬅️ السابق</button>
-<button onclick="move(1)">التالي ➡️</button></div></div>
+*{margin:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#06283d;color:#fff;overflow:hidden}
+.slide{display:none;height:100vh;padding:5vh 8vw;
+flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:18px}
+.slide.on{display:flex}
+h1{font-size:60px;color:#4fc3f7}
+h2{font-size:50px;color:#4fc3f7}
+p,li{font-size:32px;line-height:1.5}
+ul{text-align:left}
+img{height:42vh;width:70vw;object-fit:cover;border-radius:24px;
+border:4px solid rgba(79,195,247,.5)}
+.num{position:fixed;bottom:20px;right:30px;font-size:20px;opacity:.6}
+</style>
+</head>
+<body>
+
+<section class="slide on">
+<img src="https://images.unsplash.com/photo-1439405326854-014607f694d7?auto=format&fit=crop&w=1600&q=80"
+ onerror="this.onerror=null;this.src='https://picsum.photos/seed/water1/1600/900'">
+<h1>Water Shortage in Morocco</h1>
+<p>A Problem and Its Solutions<br>By: Your Name - Your Class</p>
+</section>
+
+<section class="slide">
+<h2>Introduction</h2>
+<img src="https://images.unsplash.com/photo-1504893524553-b855bce32c67?auto=format&fit=crop&w=1600&q=80"
+ onerror="this.onerror=null;this.src='https://picsum.photos/seed/water2/1600/900'">
+<p>Water is life. We need it to drink, cook, wash and grow food.</p>
+</section>
+
+<section class="slide">
+<h2>Causes</h2>
+<img src="https://images.unsplash.com/photo-1473580044384-7ba9967e16a0?auto=format&fit=crop&w=1600&q=80"
+ onerror="this.onerror=null;this.src='https://picsum.photos/seed/dry3/1600/900'">
+<ul>
+<li>Little rain and climate change</li>
+<li>People waste water</li>
+<li>Too much water in agriculture</li>
+</ul>
+</section>
+
+<section class="slide">
+<h2>Effects</h2>
+<img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=80"
+ onerror="this.onerror=null;this.src='https://picsum.photos/seed/field4/1600/900'">
+<ul>
+<li>Empty dams</li>
+<li>No water in some villages</li>
+<li>Expensive food</li>
+</ul>
+</section>
+
+<section class="slide">
+<h2>Solutions</h2>
+<img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=1600&q=80"
+ onerror="this.onerror=null;this.src='https://picsum.photos/seed/green5/1600/900'">
+<ul>
+<li>Save water at home</li>
+<li>Use drip irrigation</li>
+<li>Build desalination plants</li>
+<li>Plant trees</li>
+</ul>
+</section>
+
+<section class="slide">
+<h2>Conclusion</h2>
+<img src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=1600&q=80"
+ onerror="this.onerror=null;this.src='https://picsum.photos/seed/plant6/1600/900'">
+<p><b>Save Water, Save Life!</b><br>Every drop counts.</p>
+</section>
+
+<section class="slide">
+<img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1600&q=80"
+ onerror="this.onerror=null;this.src='https://picsum.photos/seed/nature7/1600/900'">
+<h1>Thank You!</h1>
+<p>Any questions?</p>
+</section>
+
+<div class="num" id="num">1 / 7</div>
+
 <script>
-const stories=[
-{title:"قصة وهيب وهند",desc:"قصة حقيقية بدات في مدرسة بن زكري، الفراق ما كانش النهاية.",
-chapters:[
-{label:"الفصل الأول",t:"الفصل الأول: بنت سميتها هند",x:`القصة ديالنا ما بداتش في شي بلاصة كبيرة، بدات في مدرسة بن زكري.
-
-أنا قريت فيها السابعة، وعاودتها، ومن بعد طلعت للثامنة. كنت كنظن داك العام غادي يكون عادي بحال الأعوام اللي فاتو، حتى جات هي.
-
-هند.
-
-في داك الوقت كانت عندي صديقة سميتها نجلاء. هي اللي تعرفات على هند، وهي اللي ولات الرابط بيناتنا بلا ما نحس.
-
-واحد النهار قالت ليا نجلاء: نقدر ندير ليك علاقة مع واحد البنت.
-قلت ليها: شكون هاد البنت؟
-جاوباتني بكلمة وحدة بقات في بالي: سميتها هند.
-
-من تم بدا كلشي. تعرفت عليها، تلاقينا، دوينا، ودرنا علاقة. في الأول كان كلشي زوين، ولكن مع الوقت ما بقيناش مفاهمين، وكل واحد مشى في طريقو.
-
-كنت كنظن القصة سالات تم.
-ولكن ما كنتش عارف بلي الفراق ما كانش هو النهاية، كان غير البداية الحقيقية.`},
-{label:"الفصل الثاني",t:"الفصل الثاني: ما نساتنيش",x:`كنت كنظن القصة سالات تم، ولكن ما كنتش عارف بلي الفراق ما كانش هو النهاية، كان غير البداية الحقيقية.
-
-من بعد ما تفارقنا، كل واحد فينا شد طريقو.
-
-هند كانت كتبغيني بزاف، وعانات بزاف بسبابي. حاولت تصاحب باش تنساني، ولكن ما قدراتش تنساني. القلب ديالها بقى شاد فيا وخا أنا ما كنتش حداها.
-
-أما أنا، تصاحبت وعشت حياتي عادي، وكنت ناسيها. ولا هكاك كنت كنظن.
-
-حتى اكتشفت بلي أنا براسي وليت كنبغيها.
-
-وهي حتى هي كانت مازال كتبغيني، ولكن حتى واحد فينا ما قدر يدوي، وحتى واحد ما قدر يعترف للآخر بالمشاعر ديالو. بقينا ساكتين، وكل واحد شايل في قلبو كلام ما تقالش.
-
-دازت الأيام وشدينا العطلة الصيفية. في ديك العطلة كنت كنخرج أنا وواحد الدري صاحبي، وكنا قريبين ندخلو للسنة الجديدة.
-
-هاد الصديق كان في مثابة خو كبير لهند، ولكن كان ديما كيدوي ليا عليها وكيحاول يحرضني عليها، باش تبقى ليه هو بوحدو. وأنا ما كنتش كنهتم بيه ولا بكلامو.
-
-ما كنتش عارف بلي داك الصديق غادي يكون سبب في بزاف ديال المشاكل من بعد.`},
-{label:"الفصل الثالث",t:"الفصل الثالث: التصويرة",x:`ما كنتش عارف بلي داك الصديق غادي يكون سبب في بزاف ديال الحوايج.
-
-كان كيحرضني على هند بزاف، وكيقول ليا عليها بزاف ديال الحوايج خايبين. ولكن أنا في قلبي كنت متأكد بلي هي ما كديرش داكشي. وخا سكت، ما كنتش مصدقو.
-
-دازت الأيام، وقربنا ندخلو نقراو.
-
-أنا قلت في راسي صافي، ما غاديش نعاود نشوف هند. هي كتسكن بعيدة عليا وكتجي في الطوبيس للمدرسة، وقلت إلا طلعات للسانكيام غادي تمشي لمدرسة أخرى، وغادي تسالي الحكاية بلا ما نعاودو نتلاقاو.
-
-ولكن واحد النهار تلاقيت أنا وداك الدري كيف ما كنا كنخرجو ديما، ووراني تصويرة ديال واحد البنت.
-
-بقيت كنشوف فيها، وجاتني كتشبه لهند بزاف.
-قلت ليه: واش هادي هند؟
-قال ليا: لا، هادي راه الصديقة ديالي.
-
-ما ارتحتش. قلت ليه: صيفط ليا التصويرة، غادي ندوي مع هند ونسولها.
-صيفط ليا التصويرة، ودويت مع هند عليها.
-
-ما كنتش عارف بلي غير تصويرة وحدة غادي ترجع تحل باب كنت كنظنو تسد.`},
-{label:"الفصل الرابع",t:"الفصل الرابع: رجعنا كيف ما كنا",x:`ما كنتش عارف بلي غير تصويرة وحدة غادي ترجع تحل باب كنت كنظنو تسد.
-
-من بعد ما دوينا على ديك التصويرة، هي حاولت تجاهلني وتبعد مني. وأنا كنت باغي نرجع معاها.
-
-قلت ليها: احترميني شوية.
-قالت ليا: ما غاديش نحترمك.
-
-أنا درت راسي ما سمعتش داكشي، وقلت ليها: واش نتلاقاو؟
-كنا في وقت القراية، وقالت ليا: أنا غادي نجي عندك للمدرسة.
-
-وفعلا جات، وتلاقينا. قلت ليها: نساو كلشي، ونرجعو كيف ما كنا.
-ورجعنا.
-
-دازت الأيام، مرة كنتدابزو ومرة كنتصالحو، ولكن القلوب تقربات بزاف. ولينا كنبغيو بعضياتنا بزاف، أكثر من الأول.
-
-دابا عندنا عام وحنا مصاحبين. وقعو بزاف ديال المشاكل، وتخاصمنا وتصالحنا، ولكن في النهاية مازال مع بعضياتنا.
-
-وهادي ماشي نهاية القصة، حيت القصة مازال كتكتب كل نهار.
-وإلا كان شي جديد، إن شاء الله غادي نعاودو ليكم.`},
-{label:"الخاتمة",t:"الخاتمة: كلمة لهند",x:`وفي الأخير، بغيت نقول ليك واحد الكلمة يا هند:
-
-أنا كنبغيك بزاف.
-
-وخا كنتدابزو، كنبقى ديما كنبغيك. وخا كنتعصب عليك وكنغوت عليك، كنحماق عليك بزاف.
-
-كنبغيك يا هند إلى الأبد، وإن شاء الله غادي نتقاتل على ودك، وغادي ندير أي حاجة في جهدي باش نعيشك في أمان وسعادة، ونبنيو أسرة أنا وياك إن شاء الله.
-
-يا هند
-
-يا هند، يا ضو عينيا في الظلام
-يا أول حب سكن قلبي بلا كلام
-من نهار شفتك في بن زكري
-تبدل عمري، وتبدلت الأيام
-
-تفارقنا، وبعدنا، وطال الطريق
-وبقى حبك في قلبي ما كيضيق
-حاولت ننسى، وحاولتي تنساي
-ولكن القلب ما كينسى الرفيق
-
-وخا كنتدابزو ونغوت ونعصب
-حبك في صدري عمر ما يهرب
-نتي الأمان، ونتي السعادة
-ونتي الحلم اللي عليه كنتعب
-
-كنبغيك اليوم، وغدا، وللأبد
-حب ما يتبدل وخا يطول الأمد
-وإن شاء الله نبنيو دارنا بجوج
-ونعيشو في هناء، يد في يد
-
-النهاية المؤقتة...`}
-]}
-];
-let story=+localStorage.story||0,chapter=+localStorage.chapter||0;
-let size=+localStorage.fontSize||20;
-let favs=JSON.parse(localStorage.favs||"[]");
-if(localStorage.theme==="light")document.body.classList.add("light");
-function save(){localStorage.story=story;localStorage.chapter=chapter;localStorage.fontSize=size;localStorage.favs=JSON.stringify(favs)}
-function renderList(data){reader.style.display="none";list.style.display="grid";list.innerHTML="";
-(data||stories).forEach(s=>{let i=stories.indexOf(s);
-list.innerHTML+=`<div class="card"><button class="fav" onclick="favCard(${i})">${favs.includes(i)?"❤️":"🤍"}</button><h2>${s.title}</h2><p>${s.desc}</p><p>4 فصول والخاتمة</p><button onclick="openStory(${i})">▶ اقرا</button></div>`});
-if(!(data||stories).length)list.innerHTML="<p>ما عندك حتى قصة في المفضلة ❤️</p>"}
-function openStory(i){story=i;if(+localStorage.story!==i)chapter=0;showChapter()}
-function showChapter(){save();list.style.display="none";reader.style.display="block";
-let s=stories[story],c=s.chapters[chapter];
-storyTitle.innerText=s.title;chapterTitle.innerText=c.t;
-text.innerText=c.x;text.style.fontSize=size+"px";
-favBtn.innerText=favs.includes(story)?"❤️":"🤍";chapters.innerHTML="";
-s.chapters.forEach((ch,i)=>chapters.innerHTML+=`<button class="${i===chapter?'on':''}" onclick="chapter=${i};showChapter()">${ch.label}</button>`);
-scrollTo(0,0)}
-function move(d){let n=chapter+d;if(n<0||n>=stories[story].chapters.length)return alert("ما كاينش فصل آخر");chapter=n;showChapter()}
-function font(d){size=Math.max(15,Math.min(34,size+d*2));save();text.style.fontSize=size+"px"}
-function toggleTheme(){document.body.classList.toggle("light");localStorage.theme=document.body.classList.contains("light")?"light":"dark"}
-function toggleFav(){favCard(story);showChapter()}
-function favCard(i){favs=favs.includes(i)?favs.filter(x=>x!==i):[...favs,i];save();renderList()}
-function showFavs(){renderList(stories.filter((s,i)=>favs.includes(i)))}
+let i=0;
+const slides=document.querySelectorAll(".slide");
+function show(n){
+  i=Math.max(0,Math.min(n,slides.length-1));
+  slides.forEach((s,k)=>s.classList.toggle("on",k===i));
+  document.getElementById("num").textContent=(i+1)+" / "+slides.length;
+}
+document.onclick=()=>show(i+1);
+document.onkeydown=e=>{
+  if(e.key==="ArrowRight"||e.key===" ")show(i+1);
+  if(e.key==="ArrowLeft")show(i-1);
+};
+let startX=0;
+document.ontouchstart=e=>startX=e.touches[0].clientX;
+document.ontouchend=e=>{
+  const dx=e.changedTouches[0].clientX-startX;
+  if(dx<-40)show(i+1);
+  if(dx>40)show(i-1);
+};
+</script>
+</body>
+</html>
