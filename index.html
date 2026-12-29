@@ -7,15 +7,19 @@
 <style>
 *{margin:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#2b1608;color:#fff;overflow:hidden}
-.slide{display:none;height:100vh;height:100dvh;padding:6vh 7vw 12vh;
-flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px}
+.slide{display:none;height:100vh;height:100dvh;padding:5vh 7vw 13vh;
+flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
 .slide.on{display:flex}
 h1{font-size:clamp(30px,6vw,60px);color:#ffb74d}
 h2{font-size:clamp(26px,5vw,50px);color:#ffb74d}
 p,li{font-size:clamp(17px,3vw,32px);line-height:1.5}
 ul{text-align:left}
-img{height:min(40vh,420px);width:min(88vw,900px);object-fit:cover;
+img{height:min(38vh,400px);width:min(88vw,900px);object-fit:cover;
 border-radius:24px;border:4px solid rgba(255,183,77,.5)}
+.cap{font-size:clamp(12px,1.8vw,17px);opacity:.75;margin-top:-8px}
+.names{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.name{background:rgba(255,183,77,.15);border:2px solid #ffb74d;border-radius:20px;
+padding:20px 34px;font-size:clamp(24px,4vw,40px);font-weight:bold;color:#ffb74d}
 .stats{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 .stat{background:rgba(255,183,77,.15);border:2px solid #ffb74d;
 border-radius:18px;padding:16px 20px;min-width:180px;max-width:260px}
@@ -24,17 +28,17 @@ border-radius:18px;padding:16px 20px;min-width:180px;max-width:260px}
 .small{font-size:clamp(14px,2vw,20px);opacity:.85}
 #bar{position:fixed;top:0;left:0;height:6px;background:#ffb74d;
 width:0;transition:width .3s;z-index:10}
-.nav{position:fixed;bottom:18px;left:0;right:0;display:flex;
-justify-content:center;align-items:center;gap:14px;z-index:10}
+.nav{position:fixed;bottom:14px;left:0;right:0;display:flex;flex-wrap:wrap;
+justify-content:center;align-items:center;gap:8px;z-index:10;padding:0 8px}
 .nav button{background:#ffb74d;color:#2b1608;border:0;cursor:pointer;
-font-size:18px;font-weight:bold;padding:12px 26px;border-radius:999px}
+font-size:clamp(14px,2.5vw,18px);font-weight:bold;padding:10px 18px;border-radius:999px}
 .nav button:disabled{opacity:.35;cursor:default}
-#num{font-size:18px;min-width:64px;text-align:center}
+#num{font-size:16px;min-width:52px;text-align:center}
 @media print{
  body{overflow:visible;background:#fff;color:#000}
  .slide{display:flex!important;height:auto;page-break-after:always;padding:30px}
  .nav,#bar{display:none!important}
- h1,h2,.stat b{color:#b25f00}
+ h1,h2,.stat b,.name{color:#b25f00}
  img{height:260px}
 }
 </style>
@@ -42,21 +46,38 @@ font-size:18px;font-weight:bold;padding:12px 26px;border-radius:999px}
 <body>
 <div id="bar"></div>
 
+<!-- 1: الترحيب -->
 <section class="slide on">
-<img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=70"
- onerror="this.onerror=null;this.src='https://picsum.photos/seed/wheat1/1200/700'">
-<h1>Famine and Hunger</h1>
-<p>A Problem and Its Solutions</p>
-<p class="small" id="me"></p>
+<p style="font-size:70px">👋</p>
+<h1>Welcome!</h1>
+<p>Welcome to our English presentation</p>
+<p class="small">Presented by:</p>
+<div class="names">
+<div class="name">Hind</div>
+<div class="name">Wahib</div>
+</div>
+<p>Tronc Commun Lettres 3</p>
 </section>
 
+<!-- 2: العنوان -->
+<section class="slide">
+<img src="https://commons.wikimedia.org/wiki/Special:FilePath/Children%20queue%20for%20food%20aid%20in%20Mogadishu%2C%20Somalia%2C%20August%202011%20(6195787490).jpg?width=1200"
+ onerror="this.onerror=null;this.src='https://picsum.photos/seed/hunger1/1200/700'">
+<p class="cap">Children queue for food aid in Mogadishu, Somalia, 2011</p>
+<h1>Famine and Hunger</h1>
+<p>A Problem and Its Solutions</p>
+</section>
+
+<!-- 3: المقدمة -->
 <section class="slide">
 <h2>Introduction</h2>
-<img loading="lazy" src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=70"
- onerror="this.onerror=null;this.src='https://picsum.photos/seed/bread2/1200/700'">
+<img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/God%20give%20me%20food.jpg?width=1200"
+ onerror="this.onerror=null;this.src='https://picsum.photos/seed/hunger2/1200/700'">
+<p class="cap">A hungry child in Africa</p>
 <p>Food is a human right.<br>But millions of people go to bed hungry every night.</p>
 </section>
 
+<!-- 4: الأرقام -->
 <section class="slide">
 <h2>The Problem in Numbers</h2>
 <div class="stats">
@@ -68,10 +89,12 @@ font-size:18px;font-weight:bold;padding:12px 26px;border-radius:999px}
 <p>Hunger is far, but it is also close to us.</p>
 </section>
 
+<!-- 5: الأسباب -->
 <section class="slide">
 <h2>Causes</h2>
 <img loading="lazy" src="https://images.unsplash.com/photo-1473580044384-7ba9967e16a0?auto=format&fit=crop&w=1200&q=70"
  onerror="this.onerror=null;this.src='https://picsum.photos/seed/dry3/1200/700'">
+<p class="cap">Dry land: drought destroys crops</p>
 <ul>
 <li>Poverty: people cannot buy food</li>
 <li>Wars stop farming and food aid</li>
@@ -81,10 +104,12 @@ font-size:18px;font-weight:bold;padding:12px 26px;border-radius:999px}
 </ul>
 </section>
 
+<!-- 6: الآثار -->
 <section class="slide">
 <h2>Effects</h2>
-<img loading="lazy" src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1200&q=70"
- onerror="this.onerror=null;this.src='https://picsum.photos/seed/kids4/1200/700'">
+<img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/2011%20Horn%20of%20Africa%20famine%20Oxfam%2001.jpg?width=1200"
+ onerror="this.onerror=null;this.src='https://picsum.photos/seed/hunger4/1200/700'">
+<p class="cap">Families during the Horn of Africa famine, 2011</p>
 <ul>
 <li>Children do not grow well</li>
 <li>People become weak and sick</li>
@@ -93,10 +118,12 @@ font-size:18px;font-weight:bold;padding:12px 26px;border-radius:999px}
 </ul>
 </section>
 
+<!-- 7: الحلول -->
 <section class="slide">
 <h2>Solutions</h2>
-<img loading="lazy" src="https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=1200&q=70"
+<img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Distributing%20food%20staples%20to%20drought%20affected%20communities%20(10692888224).jpg?width=1200"
  onerror="this.onerror=null;this.src='https://picsum.photos/seed/help5/1200/700'">
+<p class="cap">Distributing food to drought-affected communities</p>
 <ul>
 <li>Help farmers with water and modern tools</li>
 <li>Stop wasting food and share it</li>
@@ -106,6 +133,7 @@ font-size:18px;font-weight:bold;padding:12px 26px;border-radius:999px}
 </ul>
 </section>
 
+<!-- 8: الخاتمة -->
 <section class="slide">
 <h2>Conclusion</h2>
 <img loading="lazy" src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=70"
@@ -113,11 +141,13 @@ font-size:18px;font-weight:bold;padding:12px 26px;border-radius:999px}
 <p><b>Zero Hunger is possible.</b><br>There is enough food for everyone,<br>if we share it fairly.</p>
 </section>
 
+<!-- 9: الشكر والمصادر -->
 <section class="slide">
 <h1>Thank You!</h1>
-<p>Any questions?</p>
+<p>Thank you for listening.<br>Any questions?</p>
 <p class="small"><b>References:</b> FAO, The State of Food Security and Nutrition
-in the World 2026; Global Hunger Index 2026; Hespress, October 2026.</p>
+in the World 2026; Global Hunger Index 2026; Hespress, October 2026.
+Photos: Wikimedia Commons.</p>
 </section>
 
 <div class="nav">
@@ -128,9 +158,6 @@ in the World 2026; Global Hunger Index 2026; Hespress, October 2026.</p>
 </div>
 
 <script>
-const NAME="Hind and Wahib", CLASS="Tronc Commun Lettres 3";
-document.getElementById("me").textContent="By: "+NAME+" - "+CLASS;
-
 let i=0;
 const slides=document.querySelectorAll(".slide");
 const prev=document.getElementById("prev"),next=document.getElementById("next");
