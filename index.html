@@ -166,6 +166,3 @@ function toggleTheme(){document.body.classList.toggle("light");localStorage.them
 function toggleFav(){favCard(story);showChapter()}
 function favCard(i){favs=favs.includes(i)?favs.filter(x=>x!==i):[...favs,i];save();renderList()}
 function showFavs(){renderList(stories.filter((s,i)=>favs.includes(i)))}
-function home(){renderList()}
-renderList();
-</script></body></html>
